@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>静态文件目录</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .directory {
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-left: 4px solid #007bff;
+            border-radius: 4px;
+        }
+        .directory h2 {
+            margin: 0 0 10px 0;
+            color: #007bff;
+            font-size: 18px;
+        }
+        .file-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+        .file-list li {
+            margin: 5px 0;
+            padding: 5px 10px;
+            background-color: white;
+            border-radius: 4px;
+            border: 1px solid #e9ecef;
+        }
+        .file-list li:hover {
+            background-color: #e9ecef;
+        }
+        .file-list a {
+            color: #333;
+            text-decoration: none;
+            display: block;
+            padding: 5px 0;
+        }
+        .file-list a:hover {
+            color: #007bff;
+            text-decoration: underline;
+        }
+        .subdirectory {
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>静态文件目录</h1>
+    <div class="container" id="file-container"></div>
+
+    <script>
+        // 目录结构数据
+        const directoryStructure = {
+            "css": [
+                "all.min.css",
+                "animate.min.css",
+                "bootstrap.min.css",
+                "codebase.min-5.4.css",
+                "dataTables.bootstrap5.css",
+                "dataTables.bootstrap5.min.css",
+                "font-awesome.min.css",
+                "friendthird.css",
+                "nprogress.css",
+                "tailwind.min.css",
+                "test.css",
+                "weather.css"
+            ],
+            "fonts": {
+                "fontawesome": [
+                    "fa-brands-400-1.eot",
+                    "fa-brands-400.eot",
+                    "fa-brands-400.svg",
+                    "fa-brands-400.ttf",
+                    "fa-brands-400.woff",
+                    "fa-brands-400.woff2",
+                    "fa-regular-400-1.eot",
+                    "fa-regular-400.eot",
+                    "fa-regular-400.svg",
+                    "fa-regular-400.ttf",
+                    "fa-regular-400.woff",
+                    "fa-regular-400.woff2",
+                    "fa-solid-900-1.eot",
+                    "fa-solid-900.eot",
+                    "fa-solid-900.svg",
+                    "fa-solid-900.ttf",
+                    "fa-solid-900.woff",
+                    "fa-solid-900.woff2"
+                ],
+                "poppins": [
+                    "poppins-v20-latin-500.woff2",
+                    "poppins-v20-latin-600.woff2",
+                    "poppins-v20-latin-700.woff2",
+                    "poppins-v20-latin-regular.woff2"
+                ],
+                "simple-line-icons": [
+                    "Simple-Line-Icons.eot",
+                    "Simple-Line-Icons.svg",
+                    "Simple-Line-Icons.ttf",
+                    "Simple-Line-Icons.woff",
+                    "Simple-Line-Icons.woff2"
+                ],
+                "wenfont": [
+                    "HarmonyOS_Sans_SC_Medium.subset.woff2"
+                ],
+                "files": [
+                    "FontAwesome.otf",
+                    "fontawesome-webfont.eot",
+                    "fontawesome-webfont.ttf",
+                    "fontawesome-webfont.woff",
+                    "fontawesome-webfont.woff2"
+                ]
+            },
+            "img": [
+                "BugPk-api.png",
+                "photo23@2x.jpg"
+            ],
+            "js": {
+                "lib": [
+                    "base64.js"
+                ],
+                "theme": {
+                    "default": [
+                        "icon-ext.png",
+                        "icon.png",
+                        "layer.css",
+                        "loading-0.gif",
+                        "loading-1.gif",
+                        "loading-2.gif"
+                    ]
+                },
+                "files": [
+                    "app.min.js",
+                    "bootstrap-notify.min.js",
+                    "bootstrap.bundle.min.js",
+                    "chart.min.js",
+                    "chart.umd.min.js",
+                    "clipboard.min.js",
+                    "codebase.app.min-5.4.js",
+                    "dataTables.bootstrap5.min.js",
+                    "friendthird.js",
+                    "jquery-3.7.1.min.js",
+                    "jquery.dataTables.min.js",
+                    "jquery.pjax.min.js",
+                    "jquery.slimscroll.min.js",
+                    "layer.js",
+                    "nprogress.js",
+                    "nprogress.min.js",
+                    "weather.js"
+                ]
+            },
+            "webfonts": [
+                "fa-brands-400.ttf",
+                "fa-brands-400.woff2",
+                "fa-regular-400.ttf",
+                "fa-regular-400.woff2",
+                "fa-solid-900.ttf",
+                "fa-solid-900.woff2",
+                "fa-v4compatibility.ttf",
+                "fa-v4compatibility.woff2"
+            ],
+            "root": [
+                "README.md"
+            ]
+        };
+
+        // 生成目录结构HTML
+        function generateDirectoryHTML(structure, path = '') {
+            let html = '';
+            
+            for (let key in structure) {
+                if (Array.isArray(structure[key])) {
+                    // 如果是文件列表
+                    if (key === 'files' || key === 'root') {
+                        // 根目录文件
+                        const currentPath = key === 'root' ? path : path + '/';
+                        if (structure[key].length > 0) {
+                            html += '<div class="directory">';
+                            html += `<h2>${key === 'root' ? '根目录' : path.split('/').pop()}</h2>`;
+                            html += '<ul class="file-list">';
+                            structure[key].forEach(file => {
+                                const filePath = currentPath + file;
+                                html += `<li><a href="${filePath}" target="_blank">${file}</a></li>`;
+                            });
+                            html += '</ul>';
+                            html += '</div>';
+                        }
+                    } else {
+                        // 普通目录
+                        html += '<div class="directory">';
+                        html += `<h2>${key}</h2>`;
+                        html += '<ul class="file-list">';
+                        structure[key].forEach(file => {
+                            const filePath = path + '/' + key + '/' + file;
+                            html += `<li><a href="${filePath}" target="_blank">${file}</a></li>`;
+                        });
+                        html += '</ul>';
+                        html += '</div>';
+                    }
+                } else if (typeof structure[key] === 'object') {
+                    // 如果是子目录
+                    if (key === 'files') {
+                        // 子目录下的文件
+                        html += '<div class="directory subdirectory">';
+                        html += '<ul class="file-list">';
+                        structure[key].forEach(file => {
+                            const filePath = path + '/' + file;
+                            html += `<li><a href="${filePath}" target="_blank">${file}</a></li>`;
+                        });
+                        html += '</ul>';
+                        html += '</div>';
+                    } else {
+                        // 递归处理子目录
+                        html += '<div class="directory">';
+                        html += `<h2>${key}</h2>`;
+                        html += generateDirectoryHTML(structure[key], path + '/' + key);
+                        html += '</div>';
+                    }
+                }
+            }
+            
+            return html;
+        }
+
+        // 页面加载完成后生成目录
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.getElementById('file-container');
+            container.innerHTML = generateDirectoryHTML(directoryStructure);
+        });
+    </script>
+</body>
+</html>
