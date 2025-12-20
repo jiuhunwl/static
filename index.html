@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -1854,6 +1854,54 @@
     </div>
 
     <script>
+        // 禁止页面缩放
+        (function() {
+            // 禁止触摸缩放
+            document.addEventListener('touchstart', function(e) {
+                if (e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            });
+            
+            var lastTouchEnd = 0;
+            document.addEventListener('touchend', function(e) {
+                var now = (new Date()).getTime();
+                if (now - lastTouchEnd <= 300) {
+                    e.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+            
+            // 禁止双指缩放
+            document.addEventListener('touchmove', function(e) {
+                if (e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            });
+            
+            // 禁止键盘缩放
+            document.addEventListener('keydown', function(e) {
+                // 禁止Ctrl/Cmd + 加减号
+                if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.keyCode === 187 || e.keyCode === 189)) {
+                    e.preventDefault();
+                }
+                // 禁止Ctrl/Cmd + 鼠标滚轮
+                if ((e.ctrlKey || e.metaKey) && (e.keyCode === 33 || e.keyCode === 34)) {
+                    e.preventDefault();
+                }
+            });
+            
+            // 重置缩放比例
+            document.addEventListener('gesturestart', function(e) {
+                e.preventDefault();
+            });
+            
+            // 监听resize事件并重置
+            window.addEventListener('resize', function() {
+                document.body.style.zoom = '1';
+            });
+        })();
+        
         // 目录结构数据
         const directoryStructure = {
             "files": [
