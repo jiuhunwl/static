@@ -9,6 +9,8 @@
     <title>静态文件托管站</title>
     <link rel="stylesheet" href="static/vendor/font-awesome/css/all.min.css">
     <script src="static/vendor/marked/marked.min.js"></script>
+    <!-- HLS.js库，用于支持m3u8格式的视频播放 -->
+    <script src="js/lib/hls.js"></script>
     <style>
         * {
             margin: 0;
@@ -20,13 +22,15 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: 
                 linear-gradient(135deg, #667eea 0%, #764ba2 100%),
-                radial-gradient(circle at 10% 20%, rgba(255,255,255,0.1) 0%, transparent 20%),
-                radial-gradient(circle at 90% 80%, rgba(255,255,255,0.1) 0%, transparent 20%);
+                radial-gradient(circle at 10% 20%, rgba(255,255,255,0.15) 0%, transparent 25%),
+                radial-gradient(circle at 90% 80%, rgba(255,255,255,0.15) 0%, transparent 25%),
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.1) 0%, transparent 30%);
             min-height: 100vh;
             padding: 20px;
             color: #333;
             position: relative;
             overflow-x: hidden;
+            background-attachment: fixed;
         }
         
         /* 添加背景装饰元素 */
@@ -113,21 +117,23 @@
         }
         
         .header h1 {
-            font-size: 3rem;
-            font-weight: 800;
+            font-size: 3.5rem;
+            font-weight: 900;
             margin-bottom: 15px;
             text-shadow: 
-                0 0 10px rgba(255,255,255,0.5),
-                0 0 20px rgba(255,255,255,0.3),
-                3px 3px 6px rgba(0,0,0,0.3);
-            letter-spacing: -0.5px;
+                0 0 15px rgba(255,255,255,0.6),
+                0 0 30px rgba(102, 126, 234, 0.4),
+                0 0 45px rgba(118, 75, 162, 0.3),
+                3px 3px 8px rgba(0,0,0,0.3);
+            letter-spacing: -1px;
             background: linear-gradient(135deg, #fff 0%, #f0f4ff 30%, #667eea 60%, #764ba2 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
             display: inline-block;
-            animation: textGlow 3s ease-in-out infinite alternate;
+            animation: textGlow 2s ease-in-out infinite alternate;
             position: relative;
+            transform: perspective(500px) rotateX(5deg);
         }
 
         @keyframes textGlow {
@@ -138,18 +144,114 @@
                 filter: drop-shadow(0 0 15px rgba(255,255,255,0.8)) drop-shadow(0 0 25px rgba(102, 126, 234, 0.5));
             }
         }
+
+        @keyframes glitch {
+            0%, 100% {
+                transform: translate(0);
+                text-shadow: 
+                    0 0 5px rgba(0, 255, 0, 0.5),
+                    0 0 10px rgba(0, 255, 0, 0.3);
+            }
+            20% {
+                transform: translate(-2px, 2px);
+                text-shadow: 
+                    2px -2px 5px rgba(255, 0, 255, 0.5),
+                    -2px 2px 5px rgba(0, 255, 255, 0.5);
+            }
+            40% {
+                transform: translate(-2px, -2px);
+                text-shadow: 
+                    -2px 2px 5px rgba(255, 0, 255, 0.5),
+                    2px -2px 5px rgba(0, 255, 255, 0.5);
+            }
+            60% {
+                transform: translate(2px, 2px);
+                text-shadow: 
+                    2px -2px 5px rgba(255, 0, 255, 0.5),
+                    -2px 2px 5px rgba(0, 255, 255, 0.5);
+            }
+            80% {
+                transform: translate(2px, -2px);
+                text-shadow: 
+                    -2px 2px 5px rgba(255, 0, 255, 0.5),
+                    2px -2px 5px rgba(0, 255, 255, 0.5);
+            }
+        }
+
+        @keyframes matrixRain {
+            0% {
+                background-position: 0% 100%;
+            }
+            100% {
+                background-position: 0% 0%;
+            }
+        }
+
+        @keyframes textFlicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                opacity: 1;
+            }
+            20%, 24%, 55% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes typing {
+            from {
+                width: 0;
+            }
+            to {
+                width: 100%;
+            }
+        }
+
+        @keyframes blink {
+            from, to {
+                border-color: transparent;
+            }
+            50% {
+                border-color: #00ff00;
+            }
+        }
+
+        @keyframes clockGlow {
+            0% {
+                box-shadow: 
+                    0 8px 25px rgba(0,0,0,0.15),
+                    0 0 20px rgba(102, 126, 234, 0.2);
+            }
+            100% {
+                box-shadow: 
+                    0 8px 25px rgba(0,0,0,0.2),
+                    0 0 30px rgba(102, 126, 234, 0.4),
+                    0 0 45px rgba(118, 75, 162, 0.3);
+            }
+        }
+
+        @keyframes iconPulse {
+            0% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.8));
+            }
+            100% {
+                transform: scale(1.1);
+                filter: drop-shadow(0 0 20px rgba(102, 126, 234, 1));
+            }
+        }
         
         .header p {
-            font-size: 1.2rem;
-            opacity: 0.95;
-            font-weight: 300;
-            letter-spacing: 0.5px;
-            background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.8) 100%);
+            font-size: 1.3rem;
+            opacity: 1;
+            font-weight: 400;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.9) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            animation: textFade 4s ease-in-out infinite alternate;
+            animation: textFade 3s ease-in-out infinite alternate;
             position: relative;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
         }
 
         @keyframes textFade {
@@ -167,32 +269,42 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
-            margin-top: 15px;
-            font-size: 1.1rem;
-            opacity: 0.9;
-            padding: 10px 20px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            animation: fadeInUp 0.8s ease-out forwards 0.4s;
+            gap: 15px;
+            margin-top: 20px;
+            font-size: 1.3rem;
+            opacity: 1;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(102, 126, 234, 0.2) 100%);
+            border-radius: 50px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 
+                0 8px 25px rgba(0,0,0,0.15),
+                0 0 20px rgba(102, 126, 234, 0.2);
+            animation: fadeInUp 0.8s ease-out forwards 0.4s, clockGlow 2s ease-in-out infinite alternate;
             opacity: 0;
         }
         
         .beijing-clock i {
-            color: #667eea;
-            font-size: 1.2rem;
+            color: #fff;
+            font-size: 1.5rem;
+            text-shadow: 0 0 10px rgba(102, 126, 234, 0.8);
+            animation: iconPulse 2s ease-in-out infinite alternate;
         }
         
         #clock-time {
-            font-weight: 600;
+            font-weight: 700;
             color: #fff;
+            text-shadow: 0 0 10px rgba(255,255,255,0.8);
+            letter-spacing: 2px;
         }
         
         #clock-date {
-            font-size: 1rem;
-            opacity: 0.85;
+            font-size: 1.1rem;
+            opacity: 1;
+            font-weight: 500;
+            color: rgba(255,255,255,0.95);
+            text-shadow: 0 0 8px rgba(255,255,255,0.6);
         }
         
         .search-container {
@@ -1818,6 +1930,12 @@
             #preview-content .preview-image {
                 max-height: 60vh;
             }
+            
+            #preview-content .preview-video {
+                max-height: 70vh;
+                width: 100%;
+                object-fit: contain;
+            }
         }
     </style>
 </head>
@@ -2130,6 +2248,8 @@
                 'mkv': 'fas fa-file-video',
                 'wmv': 'fas fa-file-video',
                 'flv': 'fas fa-file-video',
+                'm3u8': 'fas fa-file-video',
+                'ts': 'fas fa-file-video',
                 
                 // 配置文件
                 'conf': 'fas fa-cog',
@@ -2148,6 +2268,10 @@
             };
             return fileTypes[ext] || 'fas fa-file';
         }
+
+        // 全局变量用于存储当前的HLS实例和临时URL
+        let currentHlsInstance = null;
+        let currentTempUrl = null;
 
         // 获取文件类型类名
         function getFileTypeClass(fileName) {
@@ -2170,7 +2294,7 @@
         
         // 判断是否为视频文件
         function isVideoFile(fileName) {
-            const videoTypes = ['mp4', 'avi', 'mov', 'mkv', 'wmv', 'flv'];
+            const videoTypes = ['mp4', 'avi', 'mov', 'mkv', 'wmv', 'flv', 'm3u8', 'ts'];
             const fileType = getFileTypeClass(fileName);
             return videoTypes.includes(fileType);
         }
@@ -2421,21 +2545,149 @@
                 // 视频文件预览
                 const video = document.createElement('video');
                 video.className = 'preview-video';
-                video.src = filePath;
                 video.controls = true;
                 video.preload = 'metadata';
                 video.style.width = '100%';
                 video.style.maxHeight = '70vh';
                 
-                // 添加加载失败处理
-                video.onerror = function() {
-                    content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 视频加载失败</div>`;
-                };
-                
                 // 移除之前的内容类并添加视频预览类
                 content.className = 'video-preview';
                 content.innerHTML = '';
                 content.appendChild(video);
+                
+                // 处理不同的视频格式
+                const fileType = getFileTypeClass(fileName);
+                if (fileType === 'm3u8') {
+                    // HLS流处理，需要HLS.js库
+                    if (typeof Hls !== 'undefined') {
+                        const hls = new Hls();
+                        hls.loadSource(filePath);
+                        hls.attachMedia(video);
+                        hls.on(Hls.Events.MANIFEST_PARSED, function() {
+                            // 视频已准备好播放
+                        });
+                        
+                        // 添加HLS错误处理
+                        hls.on(Hls.Events.ERROR, function(event, data) {
+                            console.error('HLS Error:', data);
+                            if (data.fatal) {
+                                switch (data.type) {
+                                    case Hls.ErrorTypes.NETWORK_ERROR:
+                                        // 网络错误，尝试重新加载
+                                        hls.startLoad();
+                                        break;
+                                    case Hls.ErrorTypes.MEDIA_ERROR:
+                                        // 媒体错误，视频加载失败
+                                        content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 视频播放失败</div>`;
+                                        break;
+                                    default:
+                                        // 其他致命错误
+                                        content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 视频加载失败</div>`;
+                                        hls.destroy();
+                                        break;
+                                }
+                            }
+                        });
+                    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                        // 如果浏览器原生支持HLS (Safari)
+                        video.src = filePath;
+                        
+                        // 添加加载失败处理
+                        video.onerror = function() {
+                            content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> HLS视频加载失败</div>`;
+                        };
+                    } else {
+                        // 浏览器不支持HLS且没有HLS.js库
+                        content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 浏览器不支持HLS流播放</div>`;
+                    }
+                } else if (fileType === 'ts') {
+                    // TS文件处理：使用动态生成的m3u8播放列表播放单个TS文件
+                    if (typeof Hls !== 'undefined') {
+                        // 动态生成包含单个TS文件的m3u8播放列表
+                        // 确保使用完整的URL路径
+                        const fullFilePath = new URL(filePath, window.location.origin).href;
+                        const m3u8Content = `#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-TARGETDURATION:10
+#EXT-X-MEDIA-SEQUENCE:0
+#EXTINF:10.0,
+${fullFilePath}
+#EXT-X-ENDLIST`;
+                        
+                        // 创建Blob对象
+                        const blob = new Blob([m3u8Content], { type: 'application/vnd.apple.mpegurl' });
+                        // 创建临时URL
+                        const m3u8Url = URL.createObjectURL(blob);
+                        
+                        // 使用HLS.js播放动态生成的m3u8
+                        currentHlsInstance = new Hls();
+                        currentTempUrl = m3u8Url;
+                        currentHlsInstance.loadSource(m3u8Url);
+                        currentHlsInstance.attachMedia(video);
+                        currentHlsInstance.on(Hls.Events.MANIFEST_PARSED, function() {
+                            // 视频已准备好播放
+                        });
+                        
+                        // 添加HLS错误处理
+                        currentHlsInstance.on(Hls.Events.ERROR, function(event, data) {
+                            console.error('HLS Error:', data);
+                            if (data.fatal) {
+                                switch (data.type) {
+                                    case Hls.ErrorTypes.NETWORK_ERROR:
+                                        // 网络错误，尝试重新加载
+                                        currentHlsInstance.startLoad();
+                                        break;
+                                    case Hls.ErrorTypes.MEDIA_ERROR:
+                                        // 媒体错误，视频加载失败
+                                        content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 视频播放失败，请检查文件格式</div>`;
+                                        break;
+                                    default:
+                                        // 其他致命错误
+                                        content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 视频加载失败</div>`;
+                                        currentHlsInstance.destroy();
+                                        break;
+                                }
+                            }
+                        });
+                    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                        // 如果浏览器原生支持HLS (Safari)
+                        // 动态生成包含单个TS文件的m3u8播放列表
+                        // 确保使用完整的URL路径
+                        const fullFilePath = new URL(filePath, window.location.origin).href;
+                        const m3u8Content = `#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-TARGETDURATION:10
+#EXT-X-MEDIA-SEQUENCE:0
+#EXTINF:10.0,
+${fullFilePath}
+#EXT-X-ENDLIST`;
+                        
+                        // 创建Blob对象
+                        const blob = new Blob([m3u8Content], { type: 'application/vnd.apple.mpegurl' });
+                        // 创建临时URL
+                        currentTempUrl = URL.createObjectURL(blob);
+                        
+                        video.src = currentTempUrl;
+                        
+                        // 添加加载失败处理
+                        video.onerror = function() {
+                            content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 单个TS文件无法直接播放，请使用m3u8播放列表</div>`;
+                        };
+                    } else {
+                        // 浏览器不支持HLS且没有HLS.js库
+                        content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 浏览器不支持HLS流播放</div>`;
+                    }
+                } else {
+                    // 普通视频文件处理
+                    video.src = filePath;
+                    
+                    // 添加加载失败处理
+                    video.onerror = function() {
+                        content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 视频加载失败</div>`;
+                    };
+                    // 普通视频文件处理
+                    video.src = filePath;
+                }
             } else {
                 // 文档文件预览
                 // 获取文件内容
@@ -2516,6 +2768,16 @@
         // 关闭预览模态框
         function closePreviewModal() {
             const modal = document.getElementById('preview-modal');
+            
+            // 清理HLS实例和临时URL
+            if (currentHlsInstance) {
+                currentHlsInstance.destroy();
+                currentHlsInstance = null;
+            }
+            if (currentTempUrl) {
+                URL.revokeObjectURL(currentTempUrl);
+                currentTempUrl = null;
+            }
             
             // 先添加hide类触发关闭动画
             modal.classList.remove('show');
