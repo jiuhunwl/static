@@ -33,177 +33,65 @@
             background-attachment: fixed;
         }
         
-        /* 添加背景装饰元素 */
-        body::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: 
-                radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px),
-                radial-gradient(circle, rgba(102, 126, 234, 0.2) 1px, transparent 2px),
-                radial-gradient(circle, rgba(118, 75, 162, 0.2) 1px, transparent 2px);
-            background-size: 
-                30px 30px,
-                50px 50px,
-                70px 70px;
-            animation: backgroundPattern 30s linear infinite;
-            pointer-events: none;
-            z-index: -1;
-        }
-        
-        /* 添加额外的背景装饰 */
-        body::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: 
-                radial-gradient(circle at 20% 50%, rgba(255,255,255,0.05) 0%, transparent 50%),
-                radial-gradient(circle at 80% 20%, rgba(255,255,255,0.05) 0%, transparent 50%),
-                radial-gradient(circle at 60% 80%, rgba(255,255,255,0.05) 0%, transparent 50%);
-            animation: backgroundPulse 8s ease-in-out infinite;
-            pointer-events: none;
-            z-index: -1;
-        }
-        
-        @keyframes backgroundPattern {
-            0% {
-                transform: translate(0, 0) rotate(0deg);
-            }
-            100% {
-                transform: translate(-30px, -30px) rotate(360deg);
-            }
-        }
-        
-        @keyframes backgroundPulse {
-            0%, 100% {
-                opacity: 0.6;
-                transform: scale(1);
-            }
-            50% {
-                opacity: 1;
-                transform: scale(1.1);
-            }
-        }
+
         
         .header {
             text-align: center;
-            margin-bottom: 40px;
+            margin-bottom: 50px;
             color: white;
             animation: fadeInDown 0.8s ease-out forwards;
             position: relative;
+            padding: 20px 0;
         }
         
-        /* 添加发光球体装饰 */
-        .header::before {
-            content: '';
-            position: absolute;
-            top: -80px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 160px;
-            height: 160px;
-            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 50%, transparent 70%);
-            border-radius: 50%;
-            animation: pulse 3s ease-in-out infinite;
-            pointer-events: none;
-            z-index: -1;
-            filter: blur(15px);
-        }
+        
         
         .header h1 {
             font-size: 3.5rem;
             font-weight: 900;
             margin-bottom: 15px;
-            text-shadow: 
-                0 0 15px rgba(255,255,255,0.6),
-                0 0 30px rgba(102, 126, 234, 0.4),
-                0 0 45px rgba(118, 75, 162, 0.3),
-                3px 3px 8px rgba(0,0,0,0.3);
-            letter-spacing: -1px;
-            background: linear-gradient(135deg, #fff 0%, #f0f4ff 30%, #667eea 60%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            display: inline-block;
-            animation: textGlow 2s ease-in-out infinite alternate;
+            letter-spacing: -0.5px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             position: relative;
-            transform: perspective(500px) rotateX(5deg);
+            display: inline-block;
+            color: white;
+            background-clip: text;
+            text-shadow: 
+                0 2px 4px rgba(0, 0, 0, 0.3);
+            
+            /* 简洁的边框效果 */
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 8px;
+            padding: 8px 20px;
+            background-clip: padding-box;
+            
+            /* 柔和的阴影效果 */
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .header h1::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+            background: transparent;
+            z-index: -1;
         }
 
-        @keyframes textGlow {
-            0% {
-                filter: drop-shadow(0 0 8px rgba(255,255,255,0.5));
-            }
-            100% {
-                filter: drop-shadow(0 0 15px rgba(255,255,255,0.8)) drop-shadow(0 0 25px rgba(102, 126, 234, 0.5));
-            }
-        }
+        
 
-        @keyframes glitch {
-            0%, 100% {
-                transform: translate(0);
-                text-shadow: 
-                    0 0 5px rgba(0, 255, 0, 0.5),
-                    0 0 10px rgba(0, 255, 0, 0.3);
-            }
-            20% {
-                transform: translate(-2px, 2px);
-                text-shadow: 
-                    2px -2px 5px rgba(255, 0, 255, 0.5),
-                    -2px 2px 5px rgba(0, 255, 255, 0.5);
-            }
-            40% {
-                transform: translate(-2px, -2px);
-                text-shadow: 
-                    -2px 2px 5px rgba(255, 0, 255, 0.5),
-                    2px -2px 5px rgba(0, 255, 255, 0.5);
-            }
-            60% {
-                transform: translate(2px, 2px);
-                text-shadow: 
-                    2px -2px 5px rgba(255, 0, 255, 0.5),
-                    -2px 2px 5px rgba(0, 255, 255, 0.5);
-            }
-            80% {
-                transform: translate(2px, -2px);
-                text-shadow: 
-                    -2px 2px 5px rgba(255, 0, 255, 0.5),
-                    2px -2px 5px rgba(0, 255, 255, 0.5);
-            }
-        }
-
-        @keyframes matrixRain {
-            0% {
-                background-position: 0% 100%;
-            }
-            100% {
-                background-position: 0% 0%;
-            }
-        }
-
-        @keyframes textFlicker {
-            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
-                opacity: 1;
-            }
-            20%, 24%, 55% {
-                opacity: 0.5;
-            }
-        }
-
-        @keyframes typing {
-            from {
-                width: 0;
-            }
-            to {
-                width: 100%;
-            }
-        }
+        
 
         @keyframes blink {
             from, to {
@@ -242,27 +130,13 @@
         .header p {
             font-size: 1.3rem;
             opacity: 1;
-            font-weight: 400;
+            font-weight: 600;
             letter-spacing: 1px;
-            background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.9) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            animation: textFade 3s ease-in-out infinite alternate;
+            color: rgba(255, 255, 255, 0.9);
             position: relative;
             margin-bottom: 20px;
-            text-shadow: 0 0 10px rgba(255,255,255,0.5);
-        }
-
-        @keyframes textFade {
-            0% {
-                opacity: 0.95;
-                filter: drop-shadow(0 0 5px rgba(255,255,255,0.3));
-            }
-            100% {
-                opacity: 1;
-                filter: drop-shadow(0 0 10px rgba(255,255,255,0.5));
-            }
+            text-shadow: 
+                0 1px 3px rgba(0, 0, 0, 0.3);
         }
         
         .beijing-clock {
@@ -288,14 +162,18 @@
         .beijing-clock i {
             color: #fff;
             font-size: 1.5rem;
-            text-shadow: 0 0 10px rgba(102, 126, 234, 0.8);
+            text-shadow: 
+                0 0 2px rgba(255, 255, 255, 1),
+                0 0 5px rgba(102, 126, 234, 0.9);
             animation: iconPulse 2s ease-in-out infinite alternate;
         }
         
         #clock-time {
             font-weight: 700;
             color: #fff;
-            text-shadow: 0 0 10px rgba(255,255,255,0.8);
+            text-shadow: 
+                0 0 2px rgba(255, 255, 255, 1),
+                0 0 5px rgba(255, 255, 255, 0.9);
             letter-spacing: 2px;
         }
         
@@ -304,7 +182,9 @@
             opacity: 1;
             font-weight: 500;
             color: rgba(255,255,255,0.95);
-            text-shadow: 0 0 8px rgba(255,255,255,0.6);
+            text-shadow: 
+                0 0 2px rgba(255, 255, 255, 1),
+                0 0 5px rgba(255, 255, 255, 0.7);
         }
         
         .search-container {
@@ -1277,6 +1157,38 @@
         }
         
         /* 动画效果 */
+        /* 扫描线动画效果 */
+        @keyframes scanLine {
+            0% {
+                transform: translateY(-100%);
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+        }
+        
+        /* 数字脉冲动画效果 */
+        @keyframes digitalPulse {
+            0%, 100% {
+                transform: scale(1);
+                text-shadow: 
+                    0 0 1px rgba(255, 255, 255, 1),
+                    0 0 3px rgba(255, 255, 255, 0.9),
+                    0 0 6px rgba(0, 255, 255, 0.8),
+                    0 0 12px rgba(77, 166, 255, 0.6);
+            }
+            50% {
+                transform: scale(1.02);
+                text-shadow: 
+                    0 0 2px rgba(255, 255, 255, 1),
+                    0 0 6px rgba(255, 255, 255, 1),
+                    0 0 12px rgba(0, 255, 255, 0.9),
+                    0 0 24px rgba(77, 166, 255, 0.8);
+            }
+        }
+        
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(20px); }
             to { opacity: 1; transform: translateY(0); }
