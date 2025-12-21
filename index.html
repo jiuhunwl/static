@@ -1966,9 +1966,21 @@
                     "fontawesome-webfont.woff2"
                 ]
             },
-            "img": [
-                "BugPk-api.png"
-            ],
+            "img": {
+                "files": [
+                    "BugPk-api.png"
+                ],
+                "blog": [
+                    "67322f0597b1c.jpg"
+                ]
+            },
+            "videos": {
+                "yingshi": [
+                ],
+                "blog": [
+                    "1k60fps.mp4"
+                ]
+            },
             "js": {
                 "lib": [
                     "base64.js"
@@ -2146,6 +2158,13 @@
             return imageTypes.includes(fileType);
         }
         
+        // 判断是否为视频文件
+        function isVideoFile(fileName) {
+            const videoTypes = ['mp4', 'avi', 'mov', 'mkv', 'wmv', 'flv'];
+            const fileType = getFileTypeClass(fileName);
+            return videoTypes.includes(fileType);
+        }
+        
         // 判断是否为字体文件
         function isFontFile(fileName) {
             const fontTypes = ['ttf', 'otf', 'woff', 'woff2', 'eot', 'svg'];
@@ -2155,7 +2174,7 @@
         
         // 判断是否为可预览文件
         function isPreviewableFile(fileName) {
-            return isDocumentFile(fileName) || isImageFile(fileName);
+            return isDocumentFile(fileName) || isImageFile(fileName) || isVideoFile(fileName);
         }
 
         // 生成目录结构HTML
@@ -2180,12 +2199,14 @@
                             const isPreviewable = isPreviewableFile(file);
                             const clickHandler = isPreviewable ? `onclick="previewFile('${file}', '${filePath}'); return false;"` : 'target="_blank"';
                             const isImage = isImageFile(file);
+                            const isVideo = isVideoFile(file);
                             const isFont = isFontFile(file);
                             const imageClass = isImage ? ' image' : '';
+                            const videoClass = isVideo ? ' video' : '';
                             const fontClass = isFont ? ' font-file' : '';
                             const backgroundStyle = isImage ? ` style="--thumbnail-url: url('${filePath}');"` : '';
                             const fontStyle = isFont ? ` data-font-url="${filePath}" data-font-name="${file.replace(/\.[^/.]+$/, '')}"` : '';
-                            html += `<li data-filename="${file}" data-path="${filePath}"><a href="${filePath}" ${clickHandler}><i class="file-icon ${fileType} ${fileIcon}${imageClass}"${backgroundStyle}></i><span class="file-name${fontClass}"${fontStyle}>${file}</span></a><button class="copy-btn" onclick="copyFileUrl('${filePath}')"><i class="fas fa-copy"></i></button></li>`;
+                            html += `<li data-filename="${file}" data-path="${filePath}"><a href="${filePath}" ${clickHandler}><i class="file-icon ${fileType} ${fileIcon}${imageClass}${videoClass}"${backgroundStyle}></i><span class="file-name${fontClass}"${fontStyle}>${file}</span></a><button class="copy-btn" onclick="copyFileUrl('${filePath}')"><i class="fas fa-copy"></i></button></li>`;
                         });
                                 html += '</ul>';
                                 html += '</div>';
@@ -2202,12 +2223,14 @@
                             const isPreviewable = isPreviewableFile(file);
                             const clickHandler = isPreviewable ? `onclick="previewFile('${file}', '${filePath}'); return false;"` : 'target="_blank"';
                             const isImage = isImageFile(file);
+                            const isVideo = isVideoFile(file);
                             const isFont = isFontFile(file);
                             const imageClass = isImage ? ' image' : '';
+                            const videoClass = isVideo ? ' video' : '';
                             const fontClass = isFont ? ' font-file' : '';
                             const backgroundStyle = isImage ? ` style="--thumbnail-url: url('${filePath}');"` : '';
                             const fontStyle = isFont ? ` data-font-url="${filePath}" data-font-name="${file.replace(/\.[^/.]+$/, '')}"` : '';
-                            html += `<li data-filename="${file}" data-path="${filePath}"><a href="${filePath}" ${clickHandler}><i class="file-icon ${fileType} ${fileIcon}${imageClass}"${backgroundStyle}></i><span class="file-name${fontClass}"${fontStyle}>${file}</span></a><button class="copy-btn" onclick="copyFileUrl('${filePath}')"><i class="fas fa-copy"></i></button></li>`;
+                            html += `<li data-filename="${file}" data-path="${filePath}"><a href="${filePath}" ${clickHandler}><i class="file-icon ${fileType} ${fileIcon}${imageClass}${videoClass}"${backgroundStyle}></i><span class="file-name${fontClass}"${fontStyle}>${file}</span></a><button class="copy-btn" onclick="copyFileUrl('${filePath}')"><i class="fas fa-copy"></i></button></li>`;
                         });
                                 html += '</ul>';
                                 html += '</div>';
@@ -2227,12 +2250,14 @@
                             const isPreviewable = isPreviewableFile(file);
                             const clickHandler = isPreviewable ? `onclick="previewFile('${file}', '${filePath}'); return false;"` : 'target="_blank"';
                             const isImage = isImageFile(file);
+                            const isVideo = isVideoFile(file);
                             const isFont = isFontFile(file);
                             const imageClass = isImage ? ' image' : '';
+                            const videoClass = isVideo ? ' video' : '';
                             const fontClass = isFont ? ' font-file' : '';
                             const backgroundStyle = isImage ? ` style="--thumbnail-url: url('${filePath}');"` : '';
                             const fontStyle = isFont ? ` data-font-url="${filePath}" data-font-name="${file.replace(/\.[^/.]+$/, '')}"` : '';
-                            html += `<li data-filename="${file}" data-path="${filePath}"><a href="${filePath}" ${clickHandler}><i class="file-icon ${fileType} ${fileIcon}${imageClass}"${backgroundStyle}></i><span class="file-name${fontClass}"${fontStyle}>${file}</span></a><button class="copy-btn" onclick="copyFileUrl('${filePath}')"><i class="fas fa-copy"></i></button></li>`;
+                            html += `<li data-filename="${file}" data-path="${filePath}"><a href="${filePath}" ${clickHandler}><i class="file-icon ${fileType} ${fileIcon}${imageClass}${videoClass}"${backgroundStyle}></i><span class="file-name${fontClass}"${fontStyle}>${file}</span></a><button class="copy-btn" onclick="copyFileUrl('${filePath}')"><i class="fas fa-copy"></i></button></li>`;
                         });
                         html += '</ul>';
                         html += '</div>';
@@ -2252,12 +2277,14 @@
                             const isPreviewable = isPreviewableFile(file);
                             const clickHandler = isPreviewable ? `onclick="previewFile('${file}', '${filePath}'); return false;"` : 'target="_blank"';
                             const isImage = isImageFile(file);
+                            const isVideo = isVideoFile(file);
                             const isFont = isFontFile(file);
                             const imageClass = isImage ? ' image' : '';
+                            const videoClass = isVideo ? ' video' : '';
                             const fontClass = isFont ? ' font-file' : '';
                             const backgroundStyle = isImage ? ` style="--thumbnail-url: url('${filePath}');"` : '';
                             const fontStyle = isFont ? ` data-font-url="${filePath}" data-font-name="${file.replace(/\.[^/.]+$/, '')}"` : '';
-                            html += `<li data-filename="${file}" data-path="${filePath}"><a href="${filePath}" ${clickHandler}><i class="file-icon ${fileType} ${fileIcon}${imageClass}"${backgroundStyle}></i><span class="file-name${fontClass}"${fontStyle}>${file}</span></a><button class="copy-btn" onclick="copyFileUrl('${filePath}')"><i class="fas fa-copy"></i></button></li>`;
+                            html += `<li data-filename="${file}" data-path="${filePath}"><a href="${filePath}" ${clickHandler}><i class="file-icon ${fileType} ${fileIcon}${imageClass}${videoClass}"${backgroundStyle}></i><span class="file-name${fontClass}"${fontStyle}>${file}</span></a><button class="copy-btn" onclick="copyFileUrl('${filePath}')"><i class="fas fa-copy"></i></button></li>`;
                         });
                         html += '</ul>';
                         html += '</div>';
@@ -2279,7 +2306,7 @@
 
         // 复制文件URL到剪贴板
         function copyFileUrl(filePath) {
-            // 确保filePath只有一个前导斜杠
+            // 确保filePath前只有一个斜杠
             filePath = filePath.replace(/^\/+/, '/');
             const fullUrl = window.location.origin + filePath;
             navigator.clipboard.writeText(fullUrl).then(() => {
@@ -2350,8 +2377,9 @@
             // 显示加载中
             content.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在加载文件内容...';
             
-            // 检查是否为图片文件
+            // 检查是否为图片文件或视频文件
             const isImage = isImageFile(fileName);
+            const isVideo = isVideoFile(fileName);
             
             // 隐藏复制按钮
             copyBtn.style.display = 'none';
@@ -2379,6 +2407,25 @@
                 content.className = 'image-preview';
                 content.innerHTML = '';
                 content.appendChild(img);
+            } else if (isVideo) {
+                // 视频文件预览
+                const video = document.createElement('video');
+                video.className = 'preview-video';
+                video.src = filePath;
+                video.controls = true;
+                video.preload = 'metadata';
+                video.style.width = '100%';
+                video.style.maxHeight = '70vh';
+                
+                // 添加加载失败处理
+                video.onerror = function() {
+                    content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 视频加载失败</div>`;
+                };
+                
+                // 移除之前的内容类并添加视频预览类
+                content.className = 'video-preview';
+                content.innerHTML = '';
+                content.appendChild(video);
             } else {
                 // 文档文件预览
                 // 获取文件内容
