@@ -2279,7 +2279,9 @@
 
         // 复制文件URL到剪贴板
         function copyFileUrl(filePath) {
-            const fullUrl = window.location.origin + '/' + filePath;
+            // 确保filePath只有一个前导斜杠
+            filePath = filePath.replace(/^\/+/, '/');
+            const fullUrl = window.location.origin + filePath;
             navigator.clipboard.writeText(fullUrl).then(() => {
                 // 获取触发此函数的按钮元素
                 const buttons = document.querySelectorAll('.copy-btn');
