@@ -2339,55 +2339,40 @@
             ],
             "blog":{
                 "t": {
-                    "subdirectories": [
-                        {
-                            "name": "cat",
-                            "subdirectories": [
-                                {
-                                    "name": "css",
-                                    "files": [
-                                        "szgotop.css"
-                                    ]
-                                },
-                                {
-                                    "name": "images",
-                                    "files": [
-                                        "scroll.png"
-                                    ]
-                                },
-                                {
-                                    "name": "js",
-                                    "files": [
-                                        "szgotop.js"
-                                    ]
-                                }
-                            ]
-                        },
-                        {
-                            "name": "xuanfu",
-                            "files": [
-                                "ewm_gzh.png",
-                                "zbfox-choujiang.svg",
-                                "zbfox-follow-activity-1.png",
-                                "zbfox-follow-activity-2.png",
-                                "zbfox-follow-activity-3.png",
-                                "zbfox-follow-gotop.png",
-                                "zbfox-follow-service-qq.png",
-                                "zbfox-follow-sign.gif",
-                                "zbfox-follow-vip.svg",
-                                "zbfox-kefu.svg"
-                            ]
-                        }
+                    "cat" : {
+                        "css": [
+                            "szgotop.css"
+                        ],
+                        "images": [
+                            "scroll.png"
+                        ],
+                        "js": [
+                            "szgotop.js"
+                        ]
+                    },
+                    "xuanfu": [
+                        "ewm_gzh.png",
+                        "zbfox-choujiang.svg",
+                        "zbfox-follow-activity-1.png",
+                        "zbfox-follow-activity-2.png",
+                        "zbfox-follow-activity-3.png",
+                        "zbfox-follow-gotop.png",
+                        "zbfox-follow-service-qq.png",
+                        "zbfox-follow-sign.gif",
+                        "zbfox-follow-vip.svg",
+                        "zbfox-kefu.svg"
                     ],
-                    "files": [
-                        "loading.html"
-                    ]
+                    "loading.html": "loading.html"
                 }
             }
         };
 
         // 获取文件类型图标
         function getFileTypeIcon(fileName) {
+            // 确保 fileName 是字符串类型
+            if (typeof fileName !== 'string') {
+                return 'fas fa-file'; // 默认文件图标
+            }
             const ext = fileName.split('.').pop().toLowerCase();
             const fileTypes = {
                 // 代码文件
@@ -2507,6 +2492,10 @@
 
         // 获取文件类型类名
         function getFileTypeClass(fileName) {
+            // 确保 fileName 是字符串类型
+            if (typeof fileName !== 'string') {
+                return '';
+            }
             return fileName.split('.').pop().toLowerCase();
         }
 
