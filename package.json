@@ -1,0 +1,22 @@
+{
+  "name": "static-files",
+  "version": "1.0.0",
+  "description": "静态文件资源库",
+  "main": "index.html",
+  "scripts": {
+    "dev": "serve -s . -l 8080",
+    "start": "serve -s . -l 8080",
+    "serve": "serve -s . -l 8080"
+  },
+  "keywords": [
+    "static",
+    "files",
+    "resources"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^14.2.1"
+  },
+  "dependencies": {}
+}
