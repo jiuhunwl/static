@@ -1,5 +1,5 @@
 {
   "assets": "./",
   "function_js_file": "",
-  "assets_dir": "."
+  "assets_dir": "dist"
 }
