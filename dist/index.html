@@ -1,0 +1,3427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>静态文件托管站</title>
+    <link rel="stylesheet" href="static/vendor/font-awesome/css/all.min.css">
+    <script src="static/vendor/marked/marked.min.js"></script>
+    <!-- HLS.js库，用于支持m3u8格式的视频播放 -->
+    <script src="js/lib/hls.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="js/tailwindcss.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background:
+                linear-gradient(135deg, #667eea 0%, #764ba2 100%),
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.15) 0%, transparent 25%),
+                radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.15) 0%, transparent 25%),
+                radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 30%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+            position: relative;
+            overflow-x: hidden;
+            background-attachment: fixed;
+        }
+
+
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            color: white;
+            animation: fadeInDown 0.8s ease-out forwards;
+            position: relative;
+            padding: 20px 0;
+        }
+
+
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            position: relative;
+            display: inline-block;
+            color: white;
+            background-clip: text;
+            text-shadow:
+                0 2px 4px rgba(0, 0, 0, 0.3);
+
+            /* 简洁的边框效果 */
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 8px;
+            padding: 8px 20px;
+            background-clip: padding-box;
+
+            /* 柔和的阴影效果 */
+            box-shadow:
+                0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .header h1::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+            background: transparent;
+            z-index: -1;
+        }
+
+
+
+
+
+        @keyframes blink {
+
+            from,
+            to {
+                border-color: transparent;
+            }
+
+            50% {
+                border-color: #00ff00;
+            }
+        }
+
+        @keyframes clockGlow {
+            0% {
+                box-shadow:
+                    0 8px 25px rgba(0, 0, 0, 0.15),
+                    0 0 20px rgba(102, 126, 234, 0.2);
+            }
+
+            100% {
+                box-shadow:
+                    0 8px 25px rgba(0, 0, 0, 0.2),
+                    0 0 30px rgba(102, 126, 234, 0.4),
+                    0 0 45px rgba(118, 75, 162, 0.3);
+            }
+        }
+
+        @keyframes iconPulse {
+            0% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.8));
+            }
+
+            100% {
+                transform: scale(1.1);
+                filter: drop-shadow(0 0 20px rgba(102, 126, 234, 1));
+            }
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 1;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.9);
+            position: relative;
+            margin-bottom: 20px;
+            text-shadow:
+                0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .beijing-clock {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            font-size: 1.3rem;
+            opacity: 1;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(102, 126, 234, 0.2) 100%);
+            border-radius: 50px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow:
+                0 8px 25px rgba(0, 0, 0, 0.15),
+                0 0 20px rgba(102, 126, 234, 0.2);
+            animation: fadeInUp 0.8s ease-out forwards 0.4s, clockGlow 2s ease-in-out infinite alternate;
+            opacity: 0;
+        }
+
+        .beijing-clock i {
+            color: #fff;
+            font-size: 1.5rem;
+            text-shadow:
+                0 0 2px rgba(255, 255, 255, 1),
+                0 0 5px rgba(102, 126, 234, 0.9);
+            animation: iconPulse 2s ease-in-out infinite alternate;
+        }
+
+        #clock-time {
+            font-weight: 700;
+            color: #fff;
+            text-shadow:
+                0 0 2px rgba(255, 255, 255, 1),
+                0 0 5px rgba(255, 255, 255, 0.9);
+            letter-spacing: 2px;
+        }
+
+        #clock-date {
+            font-size: 1.1rem;
+            opacity: 1;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow:
+                0 0 2px rgba(255, 255, 255, 1),
+                0 0 5px rgba(255, 255, 255, 0.7);
+        }
+
+        .search-container {
+            max-width: 650px;
+            margin: 0 auto 40px;
+            position: relative;
+            animation: fadeInUp 0.8s ease-out forwards 0.2s;
+            opacity: 0;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 18px 24px 18px 56px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15), 0 2px 8px rgba(0, 0, 0, 0.1);
+            outline: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            font-weight: 400;
+            color: #333;
+        }
+
+        .search-container input::placeholder {
+            color: #a0a0a0;
+            font-weight: 300;
+        }
+
+        .search-container input:focus {
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4), 0 4px 12px rgba(102, 126, 234, 0.2);
+            transform: translateY(-3px);
+            background-color: white;
+        }
+
+        .search-container input.searching {
+            background-color: #fff9e6;
+            box-shadow: 0 12px 35px rgba(255, 193, 7, 0.3), 0 4px 12px rgba(255, 193, 7, 0.2);
+            border: 2px solid rgba(255, 193, 7, 0.5);
+        }
+
+        .search-container i {
+            position: absolute;
+            left: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: text;
+            font-size: 1.3rem;
+            z-index: 1;
+        }
+
+        .search-container input:focus+i {
+            color: #667eea;
+            transform: translateY(-50%) scale(1.3);
+        }
+
+        /* 清除搜索按钮 */
+        .search-container .clear-search {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            cursor: text;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .search-container .clear-search.visible {
+            opacity: 1;
+            cursor: pointer;
+            pointer-events: all;
+        }
+
+        .search-container .clear-search:hover {
+            color: #dc3545;
+            transform: translateY(-50%) scale(1.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease-out forwards 0.4s;
+            opacity: 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .directory {
+            padding: 25px;
+            border-bottom: 1px solid #f5f7fa;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .directory::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: scaleY(0);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .directory:hover {
+            background-color: #f8f9ff;
+            transform: translateX(5px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.1);
+        }
+
+        .directory:hover::before {
+            transform: scaleY(1);
+        }
+
+        .directory:last-child {
+            border-bottom: none;
+        }
+
+        .directory-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            user-select: none;
+            padding: 8px 12px;
+            border-radius: 12px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .directory-header:hover {
+            background-color: rgba(102, 126, 234, 0.1);
+        }
+
+        .toggle-icon {
+            margin-right: 10px;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: rotate(0deg);
+            /* 默认向右 */
+            font-size: 1.1rem;
+            color: #667eea;
+        }
+
+        .toggle-icon:not(.collapsed) {
+            transform: rotate(90deg);
+            /* 展开时向下 */
+        }
+
+        .collapsible-content {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            max-height: 5000px;
+            /* 使用足够大的初始值 */
+            opacity: 1;
+        }
+
+        .collapsible-content.collapsed {
+            max-height: 0;
+            opacity: 0;
+            margin: 0;
+            padding: 0;
+        }
+
+        .directory-header h2 {
+            margin: 0 0 0 10px;
+            color: #495057;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .directory-icon {
+            color: #007bff;
+            font-size: 1.5rem;
+        }
+
+        .file-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0 0 0 50px;
+        }
+
+        .file-list li {
+            margin: 10px 0;
+            padding: 16px 20px;
+            background-color: white;
+            border-radius: 12px;
+            border: 1px solid #f0f4f8;
+            display: flex;
+            align-items: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .file-list li.fade-in {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .file-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: scaleY(0);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .file-list li:hover {
+            transform: translateX(8px) translateY(-3px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+            background-color: #f8f9ff;
+        }
+
+        .file-list li:hover::before {
+            transform: scaleY(1);
+        }
+
+        .file-list li:active {
+            transform: translateX(5px) translateY(-1px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.15);
+        }
+
+        .file-list a {
+            color: #333;
+            text-decoration: none;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            transition: color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .file-list li:hover a {
+            color: #667eea;
+        }
+
+        .file-icon {
+            margin-right: 15px;
+            font-size: 1.5rem;
+            width: 32px;
+            height: 32px;
+            text-align: center;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: rgba(102, 126, 234, 0.1);
+            border-radius: 8px;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .file-list li:hover .file-icon {
+            transform: scale(1.2) rotate(5deg);
+            filter: brightness(1.1);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .directory-header h2 {
+            margin: 0 0 0 10px;
+            color: #495057;
+            font-size: 1.3rem;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .directory-header:hover h2 {
+            color: #007bff;
+            transform: translateX(5px);
+        }
+
+        .file-name {
+            font-weight: 500;
+        }
+
+        .copy-btn {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            color: #6c757d;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 10px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.95rem;
+            opacity: 0.8;
+            transform: scale(0.95);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .copy-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(102, 126, 234, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+            z-index: 0;
+        }
+
+        .copy-btn:hover {
+            color: #667eea;
+            background-color: rgba(102, 126, 234, 0.15);
+            border-color: rgba(102, 126, 234, 0.4);
+            opacity: 1;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .copy-btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .copy-btn i {
+            position: relative;
+            z-index: 1;
+        }
+
+        .copy-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 复制成功状态 */
+        .copy-btn.success {
+            background-color: rgba(40, 167, 69, 0.15);
+            border-color: rgba(40, 167, 69, 0.4);
+            color: #28a745;
+            animation: copySuccess 0.6s ease;
+        }
+
+        @keyframes copySuccess {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.15);
+                box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+            }
+
+            100% {
+                transform: scale(1);
+                box-shadow: 0 4px 12px rgba(40, 167, 69, 0.2);
+            }
+        }
+
+        /* 复制成功提示（Toast） */
+        .copy-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            z-index: 10000;
+            box-shadow: 0 8px 24px rgba(40, 167, 69, 0.3);
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .copy-toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* 响应式设计 - 小屏幕手机 (<= 576px) */
+        @media (max-width: 576px) {
+            .copy-toast {
+                padding: 10px 16px;
+                font-size: 0.85rem;
+                top: 15px;
+                right: 15px;
+            }
+        }
+
+        .subdirectory {
+            margin-left: 40px;
+        }
+
+        /* 文件类型图标颜色 */
+        /* 代码文件 - 使用柔和的彩色方案 */
+        .file-icon.css {
+            color: #1572B6;
+            filter: saturate(0.9);
+        }
+
+        .file-icon.js {
+            color: #F7DF1E;
+            filter: saturate(0.8);
+        }
+
+        .file-icon.html {
+            color: #E34F26;
+            filter: saturate(0.8);
+        }
+
+        .file-icon.json {
+            color: #292929;
+            filter: brightness(0.8);
+        }
+
+        .file-icon.xml {
+            color: #f36600;
+            filter: saturate(0.8);
+        }
+
+        .file-icon.php {
+            color: #8993be;
+            filter: saturate(1.1);
+        }
+
+        .file-icon.py {
+            color: #3776ab;
+            filter: saturate(1.1);
+        }
+
+        .file-icon.java {
+            color: #b07219;
+            filter: saturate(0.8);
+        }
+
+        .file-icon.cpp {
+            color: #00599c;
+            filter: saturate(1.1);
+        }
+
+        .file-icon.c {
+            color: #555555;
+            filter: brightness(0.8);
+        }
+
+        .file-icon.cs {
+            color: #178600;
+            filter: saturate(0.8);
+        }
+
+        .file-icon.go {
+            color: #00add8;
+            filter: saturate(0.9);
+        }
+
+        .file-icon.rb {
+            color: #cc342d;
+            filter: saturate(0.8);
+        }
+
+        .file-icon.swift {
+            color: #ffac45;
+            filter: saturate(0.9);
+        }
+
+        .file-icon.kt {
+            color: #f18e33;
+            filter: saturate(0.8);
+        }
+
+        .file-icon.ts {
+            color: #3178c6;
+            filter: saturate(1.1);
+        }
+
+        .file-icon.tsx {
+            color: #61dafb;
+            filter: saturate(0.9);
+        }
+
+        .file-icon.jsx {
+            color: #61dafb;
+            filter: saturate(0.9);
+        }
+
+        .file-icon.vue {
+            color: #4fc08d;
+            filter: saturate(0.9);
+        }
+
+        .file-icon.scss {
+            color: #c6538c;
+            filter: saturate(0.9);
+        }
+
+        .file-icon.sass {
+            color: #c6538c;
+            filter: saturate(0.9);
+        }
+
+        .file-icon.less {
+            color: #1d365d;
+            filter: brightness(0.9);
+        }
+
+        .file-icon.sh {
+            color: #89e051;
+            filter: saturate(0.8);
+        }
+
+        .file-icon.bash {
+            color: #89e051;
+            filter: saturate(0.8);
+        }
+
+        .file-icon.sql {
+            color: #003b57;
+            filter: brightness(0.9);
+        }
+
+        /* 图像文件 */
+        .file-icon.png,
+        .file-icon.jpg,
+        .file-icon.jpeg,
+        .file-icon.gif,
+        .file-icon.svg,
+        .file-icon.webp {
+            color: #764BA2;
+            filter: saturate(1.1);
+        }
+
+        .file-icon.bmp,
+        .file-icon.ico {
+            color: #764BA2;
+            filter: saturate(1.1);
+        }
+
+        /* 文档文件 */
+        .file-icon.md {
+            color: #000000;
+            filter: brightness(0.8);
+        }
+
+        .file-icon.txt {
+            color: #666666;
+            filter: brightness(0.9);
+        }
+
+        .file-icon.pdf {
+            color: #e1440e;
+            filter: saturate(0.8);
+        }
+
+        .file-icon.doc,
+        .file-icon.docx {
+            color: #2b579a;
+            filter: saturate(1.1);
+        }
+
+        .file-icon.xls,
+        .file-icon.xlsx {
+            color: #217346;
+            filter: saturate(0.8);
+        }
+
+        .file-icon.ppt,
+        .file-icon.pptx {
+            color: #d24726;
+            filter: saturate(0.8);
+        }
+
+        .file-icon.csv {
+            color: #217346;
+            filter: saturate(0.8);
+        }
+
+        /* 字体文件 */
+        .file-icon.eot,
+        .file-icon.svg,
+        .file-icon.ttf,
+        .file-icon.woff,
+        .file-icon.woff2,
+        .file-icon.otf,
+        .file-icon.ttc {
+            color: #F15854;
+            filter: saturate(0.8);
+        }
+
+        /* 压缩文件 */
+        .file-icon.zip,
+        .file-icon.rar,
+        .file-icon\37 z,
+        .file-icon.tar,
+        .file-icon.gz,
+        .file-icon.bz2,
+        .file-icon.xz {
+            color: #FFA500;
+            filter: saturate(0.8);
+        }
+
+        /* 音频文件 */
+        .file-icon.mp3,
+        .file-icon.wav,
+        .file-icon.ogg,
+        .file-icon.flac,
+        .file-icon.aac {
+            color: #f44336;
+            filter: saturate(0.8);
+        }
+
+        /* 视频文件 */
+        .file-icon.mp4,
+        .file-icon.avi,
+        .file-icon.mov,
+        .file-icon.mkv,
+        .file-icon.wmv {
+            color: #ff9800;
+            filter: saturate(0.9);
+        }
+
+        /* 配置文件 */
+        .file-icon.conf,
+        .file-icon.ini,
+        .file-icon.env,
+        .file-icon.yaml,
+        .file-icon.yml,
+        .file-icon.toml,
+        .file-icon.cfg {
+            color: #607d8b;
+            filter: brightness(0.9);
+        }
+
+        /* 响应式设计 - 超大屏幕 (xl, ≥ 1200px) */
+        @media (min-width: 1200px) {
+            .container {
+                max-width: 1400px;
+                margin-top: 30px;
+            }
+
+            .directory {
+                padding: 25px;
+            }
+
+            .directory-header h2 {
+                font-size: 1.4rem;
+            }
+
+            .file-list li {
+                padding: 14px 18px;
+            }
+
+            .modal-content {
+                max-width: 1200px;
+            }
+
+            /* 搜索框在超大屏幕上的样式 */
+            .search-container {
+                max-width: 750px;
+            }
+
+            /* 文件列表在超大屏幕上的样式 */
+            .file-list {
+                margin-left: 60px;
+            }
+
+            .subdirectory {
+                margin-left: 50px;
+            }
+
+            .file-icon {
+                font-size: 1.6rem;
+            }
+
+            .file-name {
+                font-size: 1.05rem;
+            }
+        }
+
+        /* 响应式设计 - 大屏幕 (lg, ≥ 992px) */
+        @media (min-width: 992px) and (max-width: 1199px) {
+            .container {
+                max-width: 1100px;
+                margin-top: 25px;
+            }
+
+            .directory {
+                padding: 22px;
+            }
+
+            .directory-header h2 {
+                font-size: 1.35rem;
+            }
+
+            .file-list {
+                margin-left: 50px;
+            }
+
+            .file-list li {
+                padding: 12px 16px;
+            }
+
+            /* 头部样式调整 */
+            .header h1 {
+                font-size: 2.8rem;
+            }
+
+            .header p {
+                font-size: 1.15rem;
+            }
+
+            .beijing-clock {
+                font-size: 1.05rem;
+            }
+
+            /* 搜索框在大屏幕上的样式 */
+            .search-container {
+                max-width: 600px;
+            }
+
+            /* 子目录在大屏幕上的样式 */
+            .subdirectory {
+                margin-left: 40px;
+            }
+        }
+
+        /* 滚动条美化 */
+        /* WebKit浏览器 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+            transition: background 0.3s ease;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+
+        /* Firefox浏览器 */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #c1c1c1 #f1f1f1;
+        }
+
+        /* 模态框滚动条 */
+        .modal-body::-webkit-scrollbar-track {
+            background: #e9ecef;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb {
+            background: #adb5bd;
+        }
+
+        /* 代码预览滚动条 */
+        .code-content::-webkit-scrollbar-track {
+            background: #3a3f4b;
+        }
+
+        .code-content::-webkit-scrollbar-thumb {
+            background: #6b7280;
+        }
+
+        .code-content::-webkit-scrollbar-thumb:hover {
+            background: #8b94a3;
+        }
+
+        /* 响应式设计 - 平板横屏 (md, ≥ 768px 且 < 992px) */
+        @media (min-width: 768px) and (max-width: 991px) {
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .header p {
+                font-size: 1.1rem;
+            }
+
+            .beijing-clock {
+                font-size: 1rem;
+                padding: 8px 16px;
+            }
+
+            .container {
+                max-width: 900px;
+                margin-top: 20px;
+            }
+
+            .directory {
+                padding: 18px;
+            }
+
+            .directory-header h2 {
+                font-size: 1.2rem;
+            }
+
+            .file-list {
+                margin-left: 40px;
+            }
+
+            .file-list li {
+                padding: 10px 12px;
+            }
+
+            /* 搜索框在平板横屏上的样式 */
+            .search-container {
+                max-width: 550px;
+            }
+
+            /* 子目录在平板横屏上的样式 */
+            .subdirectory {
+                margin-left: 30px;
+            }
+        }
+
+        /* 响应式设计 - 中等屏幕手机 (sm, ≥ 577px 且 < 768px) */
+        @media (min-width: 577px) and (max-width: 767px) {
+            body {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header p {
+                font-size: 0.95rem;
+            }
+
+            .beijing-clock {
+                font-size: 0.95rem;
+                padding: 8px 16px;
+            }
+
+            .search-container {
+                max-width: 100%;
+                padding: 0 15px;
+            }
+
+            .search-container input {
+                padding: 14px 18px 14px 48px;
+                font-size: 1rem;
+            }
+
+            .search-container i {
+                left: 18px;
+            }
+
+            .search-container .clear-search {
+                right: 18px;
+            }
+
+            .container {
+                border-radius: 12px;
+                max-width: 100%;
+            }
+
+            .directory {
+                padding: 15px;
+            }
+
+            .directory-header {
+                margin-bottom: 12px;
+            }
+
+            .directory-header h2 {
+                font-size: 1.15rem;
+                margin-left: 8px;
+            }
+
+            .toggle-icon {
+                margin-right: 6px;
+                font-size: 0.9rem;
+            }
+
+            .directory-icon {
+                font-size: 1.3rem;
+            }
+
+            .file-list {
+                margin-left: 20px;
+            }
+
+            .file-list li {
+                padding: 10px 12px;
+                margin: 8px 0;
+            }
+
+            .file-icon {
+                font-size: 1.1rem;
+                margin-right: 10px;
+                width: 28px;
+                height: 28px;
+            }
+
+            .file-name {
+                font-size: 0.95rem;
+            }
+
+            .copy-btn {
+                padding: 6px 8px;
+                font-size: 0.85rem;
+            }
+
+            .subdirectory {
+                margin-left: 25px;
+            }
+
+            /* 优化移动端触摸体验 */
+            .directory-header,
+            .file-list li,
+            .copy-btn,
+            .clear-search {
+                cursor: pointer;
+                -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+            }
+
+            /* 搜索结果统计在移动端的显示 */
+            .search-stats {
+                font-size: 0.85rem;
+                padding: 0 15px;
+            }
+        }
+
+        /* 响应式设计 - 小屏幕手机 (xs, < 577px) */
+        @media (max-width: 576px) {
+            body {
+                padding: 10px;
+                line-height: 1.6;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+                line-height: 1.2;
+            }
+
+            .header p {
+                font-size: 0.95rem;
+                line-height: 1.4;
+            }
+
+            .search-container {
+                max-width: 100%;
+                padding: 0 10px;
+            }
+
+            .search-container input {
+                padding: 12px 15px 12px 45px;
+                font-size: 0.9rem;
+            }
+
+            .search-container i {
+                left: 15px;
+            }
+
+            .search-container .clear-search {
+                right: 15px;
+            }
+
+            .container {
+                border-radius: 8px;
+                max-width: 100%;
+            }
+
+            .directory {
+                padding: 12px;
+            }
+
+            .directory-header {
+                margin-bottom: 10px;
+            }
+
+            .directory-header h2 {
+                font-size: 1.15rem;
+                margin-left: 5px;
+                font-weight: 700;
+                line-height: 1.3;
+            }
+
+            .toggle-icon {
+                margin-right: 5px;
+                font-size: 0.8rem;
+            }
+
+            .directory-icon {
+                font-size: 1.2rem;
+            }
+
+            .file-list {
+                margin-left: 0;
+            }
+
+            .file-list li {
+                padding: 8px 10px;
+                margin: 6px 0;
+            }
+
+            .file-icon {
+                font-size: 1rem;
+                margin-right: 8px;
+                width: 24px;
+                height: 24px;
+            }
+
+            .file-name {
+                font-size: 0.95rem;
+                font-weight: 600;
+                line-height: 1.4;
+            }
+
+            .copy-btn {
+                padding: 8px 10px;
+                font-size: 0.9rem;
+                min-width: 44px;
+                justify-content: center;
+            }
+
+            /* 复制预览按钮在移动端的样式 */
+            .copy-preview-btn {
+                padding: 8px 16px;
+                font-size: 13px;
+                margin-right: 10px;
+                min-height: 44px;
+                min-width: 44px;
+            }
+
+            .copy-preview-btn i {
+                font-size: 12px;
+            }
+
+            .subdirectory {
+                margin-left: 0;
+            }
+
+            /* 优化移动端触摸体验 */
+            .directory-header,
+            .file-list li,
+            .copy-btn,
+            .clear-search {
+                cursor: pointer;
+                -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+            }
+
+            /* 搜索结果统计在移动端的显示 */
+            .search-stats {
+                font-size: 0.8rem;
+                padding: 0 10px;
+            }
+
+            /* 模态框在移动端的响应式样式 */
+            .modal-content {
+                margin: 10% auto;
+                width: 95%;
+                max-height: 90vh;
+                border-radius: 8px;
+            }
+
+            .modal-header {
+                padding: 15px;
+            }
+
+            .modal-header h3 {
+                font-size: 1.2rem;
+            }
+
+            .close-btn {
+                font-size: 24px;
+            }
+
+            .modal-body {
+                padding: 15px;
+            }
+
+            /* 代码预览在移动端的样式 */
+            #preview-content.code-preview .line-numbers {
+                padding: 15px 8px;
+                min-width: 40px;
+            }
+
+            #preview-content.code-preview .code-content {
+                padding: 15px;
+                font-size: 12px;
+            }
+
+            /* Markdown预览在移动端的样式 */
+            #preview-content.markdown-preview {
+                padding: 15px;
+                font-size: 14px;
+            }
+        }
+
+        /* 响应式设计 - 模态框优化（所有移动端屏幕） */
+        @media (max-width: 767px) {
+            .modal-content {
+                margin: 15% auto;
+                width: 92%;
+                max-height: 85vh;
+            }
+
+            .modal-header {
+                padding: 18px;
+            }
+
+            .modal-header h3 {
+                font-size: 1.3rem;
+            }
+
+            .modal-body {
+                padding: 18px;
+            }
+
+            /* 代码预览在平板和手机上的样式 */
+            #preview-content.code-preview {
+                padding: 0;
+            }
+
+            #preview-content.code-preview .line-numbers {
+                padding: 20px 8px;
+                min-width: 45px;
+            }
+
+            #preview-content.code-preview .code-content {
+                padding: 20px 15px;
+                font-size: 13px;
+            }
+        }
+
+        /* 动画效果 */
+        /* 扫描线动画效果 */
+        @keyframes scanLine {
+            0% {
+                transform: translateY(-100%);
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+        }
+
+        /* 数字脉冲动画效果 */
+        @keyframes digitalPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                text-shadow:
+                    0 0 1px rgba(255, 255, 255, 1),
+                    0 0 3px rgba(255, 255, 255, 0.9),
+                    0 0 6px rgba(0, 255, 255, 0.8),
+                    0 0 12px rgba(77, 166, 255, 0.6);
+            }
+
+            50% {
+                transform: scale(1.02);
+                text-shadow:
+                    0 0 2px rgba(255, 255, 255, 1),
+                    0 0 6px rgba(255, 255, 255, 1),
+                    0 0 12px rgba(0, 255, 255, 0.9),
+                    0 0 24px rgba(77, 166, 255, 0.8);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+
+            70% {
+                transform: scale(0.9);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* 目录载入动画 */
+        .directory {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .directory:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .directory:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .directory:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+        .directory:nth-child(5) {
+            animation-delay: 0.4s;
+        }
+
+        /* 文件列表项载入动画 */
+        .file-list li {
+            animation: fadeInUp 0.4s ease forwards;
+            opacity: 0;
+        }
+
+        /* 为每个文件项添加动态延迟动画 */
+        .file-list li {
+            animation-delay: calc(var(--item-index, 0) * 0.05s);
+        }
+
+        /* 搜索匹配项的特殊动画 */
+        .file-list li.search-match {
+            animation: searchResultSlide 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            animation-delay: calc(var(--item-index, 0) * 0.05s);
+        }
+
+        /* 搜索结果精致动画 */
+        @keyframes searchResultSlide {
+            0% {
+                opacity: 0;
+                transform: translateX(20px) translateY(10px) scale(0.95);
+                box-shadow: 0 0 0 rgba(102, 126, 234, 0);
+            }
+
+            50% {
+                opacity: 0.8;
+                transform: translateX(-5px) translateY(-5px) scale(1.02);
+                box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateX(0) translateY(0) scale(1);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            }
+        }
+
+        /* 目录标题悬停效果增强 */
+        .directory-header h2 {
+            position: relative;
+        }
+
+        .directory-header h2::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #007bff;
+            transform: scaleX(0);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: right;
+            /* 默认状态下从右开始 */
+        }
+
+        .directory-header:hover h2::after {
+            transform: scaleX(1);
+            transform-origin: left;
+            /* 悬停时从左开始 */
+        }
+
+        /* 优化目录展开/折叠的动画效果 */
+        .collapsible-content {
+            transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease, padding 0.5s ease;
+            overflow: hidden;
+            max-height: 5000px;
+            /* 使用足够大的初始值 */
+            opacity: 1;
+            padding: 0 0 0 20px;
+        }
+
+        .collapsible-content.collapsed {
+            max-height: 0;
+            opacity: 0;
+            padding: 0;
+        }
+
+        /* 文件类型图标微动效 */
+        .file-icon {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .file-list li:hover .file-icon {
+            animation: pulse 0.5s ease;
+        }
+
+        /* 搜索图标动画 */
+        .search-container i {
+            transition: all 0.3s ease;
+        }
+
+        .search-container input:focus+i {
+            color: #007bff;
+            transform: translateY(-50%) scale(1.2) rotate(90deg);
+        }
+
+        /* 搜索结果高亮 */
+        .highlight {
+            background-color: #fff3cd;
+            padding: 0 2px;
+            border-radius: 2px;
+            font-weight: bold;
+        }
+
+        /* 搜索结果统计 */
+        .search-stats {
+            text-align: center;
+            color: white;
+            margin: 15px 0 25px;
+            font-size: 0.95rem;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: none;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .search-stats.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 未找到结果的状态 */
+        .search-stats.not-found {
+            background: rgba(220, 53, 69, 0.2);
+            border-color: rgba(220, 53, 69, 0.3);
+            color: #f8d7da;
+        }
+
+        /* 未找到结果的图标 */
+        .search-stats.not-found i {
+            color: #dc3545;
+        }
+
+        /* 搜索中状态 */
+        .searching {
+            animation: pulse 1s infinite;
+        }
+
+        .search-stats.searching {
+            animation: pulse 1.5s infinite;
+        }
+
+        /* 统计数字动画 */
+        .stat-number {
+            font-weight: bold;
+            color: #667eea;
+            display: inline-block;
+            font-size: 1.1rem;
+        }
+
+        /* 滚动时的视差效果 */
+        body {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+
+        /* 目录容器滚动时的阴影增强 */
+        .container {
+            transition: box-shadow 0.3s ease;
+        }
+
+        /* 页面滚动时容器阴影变化 */
+        body.scroll-active .container {
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 预览模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+            animation: fadeInModal 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 900px;
+            max-height: 80vh;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            transform: translateY(-50px) scale(0.9);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal.show .modal-content {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+            animation: modalSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeInModal {
+            from {
+                opacity: 0;
+                backdrop-filter: blur(0px);
+                background-color: rgba(0, 0, 0, 0);
+            }
+
+            to {
+                opacity: 1;
+                backdrop-filter: blur(5px);
+                background-color: rgba(0, 0, 0, 0.5);
+            }
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        /* 模态框关闭动画 */
+        .modal.hide {
+            animation: fadeOutModal 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal.hide .modal-content {
+            animation: modalSlideOut 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeOutModal {
+            from {
+                opacity: 1;
+                backdrop-filter: blur(5px);
+            }
+
+            to {
+                opacity: 0;
+                backdrop-filter: blur(0px);
+                visibility: hidden;
+            }
+        }
+
+        @keyframes modalSlideOut {
+            from {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.95);
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #ccc;
+            transform: rotate(90deg);
+        }
+
+        /* 复制预览按钮样式 */
+        .copy-preview-btn {
+            background-color: #6c5ce7;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            margin-right: 15px;
+        }
+
+        .copy-preview-btn:hover {
+            background-color: #5a4ccb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+        }
+
+        .copy-preview-btn:active {
+            transform: translateY(0);
+        }
+
+        .copy-preview-btn i {
+            font-size: 14px;
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        #preview-content {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 14px;
+            line-height: 1.6;
+            max-height: 100%;
+            overflow-y: auto;
+        }
+
+        /* 图片预览样式 */
+        #preview-content.image-preview {
+            background-color: #000;
+            border: none;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 代码预览样式 */
+        #preview-content.code-preview {
+            background-color: #282c34;
+            color: #abb2bf;
+            font-family: 'Fira Code', 'Courier New', Courier, monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            border: 1px solid #444;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+            position: relative;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* 行号容器 */
+        #preview-content.code-preview .line-numbers {
+            background-color: #21252b;
+            color: #60646d;
+            padding: 20px 10px;
+            text-align: right;
+            user-select: none;
+            min-width: 50px;
+            border-right: 1px solid #444;
+            line-height: 1.5;
+            font-size: 14px;
+            font-family: 'Fira Code', 'Courier New', Courier, monospace;
+        }
+
+        /* 代码内容容器 */
+        #preview-content.code-preview .code-content {
+            padding: 20px;
+            white-space: pre;
+            word-wrap: normal;
+            overflow-x: auto;
+            flex: 1;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        /* 行号样式 */
+        #preview-content.code-preview .line-number {
+            display: block;
+        }
+
+        /* Markdown预览样式 */
+        #preview-content.markdown-preview {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        /* Markdown标题样式 */
+        #preview-content.markdown-preview h1,
+        #preview-content.markdown-preview h2,
+        #preview-content.markdown-preview h3,
+        #preview-content.markdown-preview h4,
+        #preview-content.markdown-preview h5,
+        #preview-content.markdown-preview h6 {
+            margin-top: 1.5em;
+            margin-bottom: 0.5em;
+            font-weight: 600;
+            line-height: 1.25;
+            color: #2d3748;
+        }
+
+        #preview-content.markdown-preview h1 {
+            font-size: 2em;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 0.3em;
+        }
+
+        #preview-content.markdown-preview h2 {
+            font-size: 1.5em;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 0.3em;
+        }
+
+        #preview-content.markdown-preview h3 {
+            font-size: 1.25em;
+        }
+
+        /* Markdown段落样式 */
+        #preview-content.markdown-preview p {
+            margin-top: 0;
+            margin-bottom: 1em;
+        }
+
+        /* Markdown列表样式 */
+        #preview-content.markdown-preview ul,
+        #preview-content.markdown-preview ol {
+            margin-top: 0;
+            margin-bottom: 1em;
+            padding-left: 1.5em;
+        }
+
+        #preview-content.markdown-preview ul ul,
+        #preview-content.markdown-preview ul ol,
+        #preview-content.markdown-preview ol ul,
+        #preview-content.markdown-preview ol ol {
+            margin-bottom: 0;
+        }
+
+        #preview-content.markdown-preview li {
+            margin-bottom: 0.25em;
+        }
+
+        /* Markdown链接样式 */
+        #preview-content.markdown-preview a {
+            color: #4299e1;
+            text-decoration: none;
+        }
+
+        #preview-content.markdown-preview a:hover {
+            text-decoration: underline;
+        }
+
+        /* Markdown代码样式 */
+        #preview-content.markdown-preview code {
+            background-color: #e2e8f0;
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+            font-family: 'Fira Code', 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+        }
+
+        #preview-content.markdown-preview pre {
+            background-color: #2d3748;
+            color: #e2e8f0;
+            padding: 1em;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Courier New', Courier, monospace;
+            margin-top: 0;
+            margin-bottom: 1em;
+        }
+
+        #preview-content.markdown-preview pre code {
+            background-color: transparent;
+            padding: 0;
+            color: inherit;
+        }
+
+        /* Markdown块引用样式 */
+        #preview-content.markdown-preview blockquote {
+            margin: 0 0 1em 0;
+            padding-left: 1em;
+            border-left: 4px solid #cbd5e0;
+            color: #718096;
+        }
+
+        /* Markdown表格样式 */
+        #preview-content.markdown-preview table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 1em;
+        }
+
+        #preview-content.markdown-preview th,
+        #preview-content.markdown-preview td {
+            border: 1px solid #e2e8f0;
+            padding: 0.5em;
+            text-align: left;
+        }
+
+        #preview-content.markdown-preview th {
+            background-color: #edf2f7;
+            font-weight: 600;
+        }
+
+        /* Markdown图片样式 */
+        #preview-content.markdown-preview img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+        }
+
+        /* 添加代码类型标识 */
+        #preview-content.code-preview::before {
+            content: attr(data-language);
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #61afef;
+            color: #282c34;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        #preview-content .preview-image {
+            max-width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        /* 缩略图样式 */
+        .file-icon.image {
+            position: relative;
+        }
+
+        .file-list .file-icon.image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: var(--thumbnail-url);
+            background-size: cover;
+            background-position: center;
+            border-radius: 4px;
+            opacity: 0.7;
+        }
+
+        /* 响应式模态框 - 平板横屏 */
+        @media (max-width: 991px) and (min-width: 768px) {
+            .modal-content {
+                width: 90%;
+                margin: 8% auto;
+            }
+        }
+
+        /* 响应式模态框 - 手机端 */
+        @media (max-width: 767px) {
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+                max-height: 85vh;
+            }
+
+            .modal-header h3 {
+                font-size: 1.2rem;
+            }
+
+            #preview-content {
+                font-size: 13px;
+                padding: 15px;
+            }
+
+            #preview-content .preview-image {
+                max-height: 60vh;
+            }
+
+            #preview-content .preview-video {
+                max-height: 70vh;
+                width: 100%;
+                object-fit: contain;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1><i class="fas fa-server"></i> 静态文件托管站</h1>
+        <p>浏览和访问所有静态资源文件</p>
+        <div id="beijing-clock" class="beijing-clock"><i class="fas fa-clock"></i> <span id="clock-time">--:--:--</span>
+            <span id="clock-date">----年--月--日</span></div>
+    </div>
+
+    <div class="search-container">
+        <i class="fas fa-search"></i>
+        <input type="text" id="search-input" placeholder="搜索文件或目录...">
+        <i class="fas fa-times-circle clear-search"></i>
+    </div>
+    <div id="search-stats" class="search-stats" style="display: none;"></div>
+
+    <div class="container" id="file-container"></div>
+
+    <!-- 预览模态框 -->
+    <div id="preview-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="preview-title">文件预览</h3>
+                <button id="copy-preview-btn" class="copy-preview-btn" onclick="copyPreviewContent()"
+                    style="display: none;">
+                    <i class="fas fa-copy"></i> 复制代码
+                </button>
+                <span class="close-btn">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="preview-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 禁止页面缩放
+        (function () {
+            // 禁止触摸缩放
+            document.addEventListener('touchstart', function (e) {
+                if (e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            });
+
+            var lastTouchEnd = 0;
+            document.addEventListener('touchend', function (e) {
+                var now = (new Date()).getTime();
+                if (now - lastTouchEnd <= 300) {
+                    e.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+
+            // 禁止双指缩放
+            document.addEventListener('touchmove', function (e) {
+                if (e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            });
+
+            // 禁止键盘缩放
+            document.addEventListener('keydown', function (e) {
+                // 禁止Ctrl/Cmd + 加减号
+                if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.keyCode === 187 || e.keyCode === 189)) {
+                    e.preventDefault();
+                }
+                // 禁止Ctrl/Cmd + 鼠标滚轮
+                if ((e.ctrlKey || e.metaKey) && (e.keyCode === 33 || e.keyCode === 34)) {
+                    e.preventDefault();
+                }
+            });
+
+            // 重置缩放比例
+            document.addEventListener('gesturestart', function (e) {
+                e.preventDefault();
+            });
+
+            // 监听resize事件并重置
+            window.addEventListener('resize', function () {
+                document.body.style.zoom = '1';
+            });
+        })();
+
+        // 目录结构数据
+        const directoryStructure = {
+            "files": [
+                "README.md"
+            ],
+            "css": [
+                "all.min.css",
+                "animate.min.css",
+                "bootstrap.min.css",
+                "codebase.min-5.4.css",
+                "dataTables.bootstrap5.css",
+                "dataTables.bootstrap5.min.css",
+                "font-awesome.min.css",
+                "friendthird.css",
+                "nprogress.css",
+                "tailwind.min.css",
+                "test.css",
+                "weather.css"
+            ],
+            "fonts": {
+                "fontawesome": [
+                    "fa-brands-400-1.eot",
+                    "fa-brands-400.eot",
+                    "fa-brands-400.svg",
+                    "fa-brands-400.ttf",
+                    "fa-brands-400.woff",
+                    "fa-brands-400.woff2",
+                    "fa-regular-400-1.eot",
+                    "fa-regular-400.eot",
+                    "fa-regular-400.svg",
+                    "fa-regular-400.ttf",
+                    "fa-regular-400.woff",
+                    "fa-regular-400.woff2",
+                    "fa-solid-900-1.eot",
+                    "fa-solid-900.eot",
+                    "fa-solid-900.svg",
+                    "fa-solid-900.ttf",
+                    "fa-solid-900.woff",
+                    "fa-solid-900.woff2"
+                ],
+                "poppins": [
+                    "poppins-v20-latin-500.woff2",
+                    "poppins-v20-latin-600.woff2",
+                    "poppins-v20-latin-700.woff2",
+                    "poppins-v20-latin-regular.woff2"
+                ],
+                "simple-line-icons": [
+                    "Simple-Line-Icons.eot",
+                    "Simple-Line-Icons.svg",
+                    "Simple-Line-Icons.ttf",
+                    "Simple-Line-Icons.woff",
+                    "Simple-Line-Icons.woff2"
+                ],
+                "wenfont": [
+                    "HarmonyOS_Sans_SC_Medium.subset.woff2"
+                ],
+                "files": [
+                    "FontAwesome.otf",
+                    "fontawesome-webfont.eot",
+                    "fontawesome-webfont.ttf",
+                    "fontawesome-webfont.woff",
+                    "fontawesome-webfont.woff2"
+                ]
+            },
+            "img": {
+                "files": [
+                    "BugPk-api.png"
+                ],
+                "blog": [
+                    "67322f0597b1c.jpg",
+                    "67fa8a36745f1.gif",
+                    "67fa8fdd52b81.gif",
+                    "67f2ab3e2390b.png",
+                    "67f2ab5ddc27f.png"
+                ]
+            },
+            "videos": {
+                "yingshi": [
+                ],
+                "blog": {
+                    "1k60fps": [
+                        "000.ts",
+                        "001.ts",
+                        "002.ts",
+                        "003.ts",
+                        "004.ts",
+                        "005.ts",
+                        "006.ts",
+                        "007.ts",
+                        "playlist.m3u8"
+                    ]
+                }
+            },
+            "js": {
+                "lib": [
+                    "base64.js"
+                ],
+                "theme": {
+                    "default": [
+                        "icon-ext.png",
+                        "icon.png",
+                        "layer.css",
+                        "loading-0.gif",
+                        "loading-1.gif",
+                        "loading-2.gif"
+                    ]
+                },
+                "files": [
+                    "app.min.js",
+                    "bootstrap-notify.min.js",
+                    "bootstrap.bundle.min.js",
+                    "chart.min.js",
+                    "chart.umd.min.js",
+                    "clipboard.min.js",
+                    "codebase.app.min-5.4.js",
+                    "dataTables.bootstrap5.min.js",
+                    "friendthird.js",
+                    "jquery-3.7.1.min.js",
+                    "jquery.dataTables.min.js",
+                    "jquery.pjax.min.js",
+                    "jquery.slimscroll.min.js",
+                    "layer.js",
+                    "nprogress.js",
+                    "nprogress.min.js",
+                    "weather.js",
+                    "tailwind.min.js"
+                ]
+            },
+            "webfonts": [
+                "fa-brands-400.ttf",
+                "fa-brands-400.woff2",
+                "fa-regular-400.ttf",
+                "fa-regular-400.woff2",
+                "fa-solid-900.ttf",
+                "fa-solid-900.woff2",
+                "fa-v4compatibility.ttf",
+                "fa-v4compatibility.woff2"
+            ],
+            "blog":{
+                "t": {
+                    "cat" : {
+                        "css": [
+                            "szgotop.css"
+                        ],
+                        "images": [
+                            "scroll.png"
+                        ],
+                        "js": [
+                            "szgotop.js"
+                        ]
+                    },
+                    "xuanfu": [
+                        "ewm_gzh.png",
+                        "zbfox-choujiang.svg",
+                        "zbfox-follow-activity-1.png",
+                        "zbfox-follow-activity-2.png",
+                        "zbfox-follow-activity-3.png",
+                        "zbfox-follow-gotop.png",
+                        "zbfox-follow-service-qq.png",
+                        "zbfox-follow-sign.gif",
+                        "zbfox-follow-vip.svg",
+                        "zbfox-kefu.svg"
+                    ],
+                    "loading.html": "loading.html"
+                }
+            },
+            "BugPk":{
+                "img": [
+                    "ggwtp.png",
+                    "cheshire.ico",
+                    "doro.ico",
+                    "mengan.jpg",
+                    "skyj.ico"
+                ]
+            }
+        };
+
+        // 获取文件类型图标
+        function getFileTypeIcon(fileName) {
+            // 确保 fileName 是字符串类型
+            if (typeof fileName !== 'string') {
+                return 'fas fa-file'; // 默认文件图标
+            }
+            const ext = fileName.split('.').pop().toLowerCase();
+            const fileTypes = {
+                // 代码文件
+                'css': 'fab fa-css3-alt',
+                'js': 'fab fa-js-square',
+                'html': 'fab fa-html5',
+                'json': 'fas fa-file-code',
+                'xml': 'fas fa-file-code',
+                'php': 'fab fa-php',
+                'py': 'fab fa-python',
+                'java': 'fab fa-java',
+                'cpp': 'fas fa-code',
+                'c': 'fas fa-code',
+                'cs': 'fab fa-csharp',
+                'go': 'fab fa-golang',
+                'rb': 'fab fa-ruby',
+                'swift': 'fab fa-swift',
+                'kt': 'fab fa-kotlin',
+                'ts': 'fab fa-js',
+                'tsx': 'fab fa-react',
+                'jsx': 'fab fa-react',
+                'vue': 'fab fa-vuejs',
+                'scss': 'fab fa-sass',
+                'sass': 'fab fa-sass',
+                'less': 'fab fa-less',
+                'sh': 'fas fa-terminal',
+                'bash': 'fas fa-terminal',
+                'cmd': 'fas fa-terminal',
+                'bat': 'fas fa-terminal',
+                'sql': 'fas fa-database',
+
+                // 图像文件
+                'png': 'fas fa-image',
+                'jpg': 'fas fa-image',
+                'jpeg': 'fas fa-image',
+                'gif': 'fas fa-image',
+                'svg': 'fas fa-image',
+                'webp': 'fas fa-image',
+                'bmp': 'fas fa-image',
+                'ico': 'fas fa-image',
+                'tiff': 'fas fa-image',
+
+                // 文档文件
+                'md': 'fas fa-file-alt',
+                'txt': 'fas fa-file-alt',
+                'rtf': 'fas fa-file-alt',
+                'pdf': 'fas fa-file-pdf',
+                'doc': 'fas fa-file-word',
+                'docx': 'fas fa-file-word',
+                'xls': 'fas fa-file-excel',
+                'xlsx': 'fas fa-file-excel',
+                'ppt': 'fas fa-file-powerpoint',
+                'pptx': 'fas fa-file-powerpoint',
+                'odt': 'fas fa-file-alt',
+                'ods': 'fas fa-file-alt',
+                'odp': 'fas fa-file-alt',
+                'csv': 'fas fa-file-csv',
+
+                // 字体文件
+                'eot': 'fas fa-font',
+                'ttf': 'fas fa-font',
+                'woff': 'fas fa-font',
+                'woff2': 'fas fa-font',
+                'otf': 'fas fa-font',
+                'ttc': 'fas fa-font',
+                'psf': 'fas fa-font',
+
+                // 压缩文件
+                'zip': 'fas fa-file-archive',
+                'rar': 'fas fa-file-archive',
+                '7z': 'fas fa-file-archive',
+                'tar': 'fas fa-file-archive',
+                'gz': 'fas fa-file-archive',
+                'bz2': 'fas fa-file-archive',
+                'xz': 'fas fa-file-archive',
+                'iso': 'fas fa-file-archive',
+
+                // 音频文件
+                'mp3': 'fas fa-file-audio',
+                'wav': 'fas fa-file-audio',
+                'ogg': 'fas fa-file-audio',
+                'flac': 'fas fa-file-audio',
+                'aac': 'fas fa-file-audio',
+                'wma': 'fas fa-file-audio',
+
+                // 视频文件
+                'mp4': 'fas fa-file-video',
+                'avi': 'fas fa-file-video',
+                'mov': 'fas fa-file-video',
+                'mkv': 'fas fa-file-video',
+                'wmv': 'fas fa-file-video',
+                'flv': 'fas fa-file-video',
+                'm3u8': 'fas fa-file-video',
+                'ts': 'fas fa-file-video',
+
+                // 配置文件
+                'conf': 'fas fa-cog',
+                'ini': 'fas fa-cog',
+                'env': 'fas fa-cog',
+                'yaml': 'fas fa-cog',
+                'yml': 'fas fa-cog',
+                'toml': 'fas fa-cog',
+                'cfg': 'fas fa-cog',
+
+                // 其他文件
+                'log': 'fas fa-file-alt',
+                'tmp': 'fas fa-file',
+                'temp': 'fas fa-file',
+                'bak': 'fas fa-file-export'
+            };
+            return fileTypes[ext] || 'fas fa-file';
+        }
+
+        // 全局变量用于存储当前的HLS实例和临时URL
+        let currentHlsInstance = null;
+        let currentTempUrl = null;
+
+        // 获取文件类型类名
+        function getFileTypeClass(fileName) {
+            // 确保 fileName 是字符串类型
+            if (typeof fileName !== 'string') {
+                return '';
+            }
+            return fileName.split('.').pop().toLowerCase();
+        }
+
+        // 判断是否为文档类文件
+        function isDocumentFile(fileName) {
+            const docTypes = ['md', 'txt', 'html', 'css', 'js', 'json', 'xml', 'csv', 'log', 'ini', 'conf'];
+            const fileType = getFileTypeClass(fileName);
+            return docTypes.includes(fileType);
+        }
+
+        // 判断是否为图片文件
+        function isImageFile(fileName) {
+            const imageTypes = ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp', 'bmp', 'ico'];
+            const fileType = getFileTypeClass(fileName);
+            return imageTypes.includes(fileType);
+        }
+
+        // 判断是否为视频文件
+        function isVideoFile(fileName) {
+            const videoTypes = ['mp4', 'avi', 'mov', 'mkv', 'wmv', 'flv', 'm3u8', 'ts'];
+            const fileType = getFileTypeClass(fileName);
+            return videoTypes.includes(fileType);
+        }
+
+        // 判断是否为字体文件
+        function isFontFile(fileName) {
+            const fontTypes = ['ttf', 'otf', 'woff', 'woff2', 'eot', 'svg'];
+            const fileType = getFileTypeClass(fileName);
+            return fontTypes.includes(fileType);
+        }
+
+        // 判断是否为可预览文件
+        function isPreviewableFile(fileName) {
+            return isDocumentFile(fileName) || isImageFile(fileName) || isVideoFile(fileName);
+        }
+
+        // 生成目录结构HTML
+        function generateDirectoryHTML(structure, path = '') {
+            let html = '';
+
+            for (let key in structure) {
+                if (Array.isArray(structure[key])) {
+                    // 如果是文件列表
+                    if (key === 'files') {
+                        // 子目录下的文件
+                        const currentPath = path + '/';
+                        if (structure[key].length > 0) {
+                            if (path === '') {
+                                // 根目录文件直接显示，不放在文件夹中
+                                html += '<div class="directory">';
+                                html += '<ul class="file-list">';
+                                structure[key].forEach(file => {
+                                    const filePath = currentPath + file;
+                                    const fileIcon = getFileTypeIcon(file);
+                                    const fileType = getFileTypeClass(file);
+                                    const isPreviewable = isPreviewableFile(file);
+                                    const clickHandler = isPreviewable ? `onclick="previewFile('${file}', '${filePath}'); return false;"` : 'target="_blank"';
+                                    const isImage = isImageFile(file);
+                                    const isVideo = isVideoFile(file);
+                                    const isFont = isFontFile(file);
+                                    const imageClass = isImage ? ' image' : '';
+                                    const videoClass = isVideo ? ' video' : '';
+                                    const fontClass = isFont ? ' font-file' : '';
+                                    const backgroundStyle = isImage ? ` style="--thumbnail-url: url('${filePath}');"` : '';
+                                    const fontStyle = isFont ? ` data-font-url="${filePath}" data-font-name="${file.replace(/\.[^/.]+$/, '')}"` : '';
+                                    html += `<li data-filename="${file}" data-path="${filePath}"><a href="${filePath}" ${clickHandler}><i class="file-icon ${fileType} ${fileIcon}${imageClass}${videoClass}"${backgroundStyle}></i><span class="file-name${fontClass}"${fontStyle}>${file}</span></a><button class="copy-btn" onclick="copyFileUrl('${filePath}')"><i class="fas fa-copy"></i></button></li>`;
+                                });
+                                html += '</ul>';
+                                html += '</div>';
+                            } else {
+                                // 子目录下的文件放在文件夹中
+                                html += '<div class="directory">';
+                                html += `<div class="directory-header"><i class="fas fa-chevron-right toggle-icon"></i><i class="fas fa-folder directory-icon"></i><h2>${path.split('/').pop()}</h2></div>`;
+                                html += '<div class="collapsible-content collapsed">';
+                                html += '<ul class="file-list">';
+                                structure[key].forEach(file => {
+                                    const filePath = currentPath + file;
+                                    const fileIcon = getFileTypeIcon(file);
+                                    const fileType = getFileTypeClass(file);
+                                    const isPreviewable = isPreviewableFile(file);
+                                    const clickHandler = isPreviewable ? `onclick="previewFile('${file}', '${filePath}'); return false;"` : 'target="_blank"';
+                                    const isImage = isImageFile(file);
+                                    const isVideo = isVideoFile(file);
+                                    const isFont = isFontFile(file);
+                                    const imageClass = isImage ? ' image' : '';
+                                    const videoClass = isVideo ? ' video' : '';
+                                    const fontClass = isFont ? ' font-file' : '';
+                                    const backgroundStyle = isImage ? ` style="--thumbnail-url: url('${filePath}');"` : '';
+                                    const fontStyle = isFont ? ` data-font-url="${filePath}" data-font-name="${file.replace(/\.[^/.]+$/, '')}"` : '';
+                                    html += `<li data-filename="${file}" data-path="${filePath}"><a href="${filePath}" ${clickHandler}><i class="file-icon ${fileType} ${fileIcon}${imageClass}${videoClass}"${backgroundStyle}></i><span class="file-name${fontClass}"${fontStyle}>${file}</span></a><button class="copy-btn" onclick="copyFileUrl('${filePath}')"><i class="fas fa-copy"></i></button></li>`;
+                                });
+                                html += '</ul>';
+                                html += '</div>';
+                                html += '</div>';
+                            }
+                        }
+                    } else {
+                        // 普通目录
+                        html += '<div class="directory">';
+                        html += `<div class="directory-header"><i class="fas fa-chevron-right toggle-icon"></i><i class="fas fa-folder directory-icon"></i><h2>${key}</h2></div>`;
+                        html += '<div class="collapsible-content collapsed">';
+                        html += '<ul class="file-list">';
+                        structure[key].forEach(file => {
+                            const filePath = path + '/' + key + '/' + file;
+                            const fileIcon = getFileTypeIcon(file);
+                            const fileType = getFileTypeClass(file);
+                            const isPreviewable = isPreviewableFile(file);
+                            const clickHandler = isPreviewable ? `onclick="previewFile('${file}', '${filePath}'); return false;"` : 'target="_blank"';
+                            const isImage = isImageFile(file);
+                            const isVideo = isVideoFile(file);
+                            const isFont = isFontFile(file);
+                            const imageClass = isImage ? ' image' : '';
+                            const videoClass = isVideo ? ' video' : '';
+                            const fontClass = isFont ? ' font-file' : '';
+                            const backgroundStyle = isImage ? ` style="--thumbnail-url: url('${filePath}');"` : '';
+                            const fontStyle = isFont ? ` data-font-url="${filePath}" data-font-name="${file.replace(/\.[^/.]+$/, '')}"` : '';
+                            html += `<li data-filename="${file}" data-path="${filePath}"><a href="${filePath}" ${clickHandler}><i class="file-icon ${fileType} ${fileIcon}${imageClass}${videoClass}"${backgroundStyle}></i><span class="file-name${fontClass}"${fontStyle}>${file}</span></a><button class="copy-btn" onclick="copyFileUrl('${filePath}')"><i class="fas fa-copy"></i></button></li>`;
+                        });
+                        html += '</ul>';
+                        html += '</div>';
+                        html += '</div>';
+                    }
+                } else if (typeof structure[key] === 'object') {
+                    // 如果是子目录
+                    if (key === 'files') {
+                        // 子目录下的文件
+                        html += '<div class="directory subdirectory">';
+                        html += '<div class="collapsible-content collapsed">';
+                        html += '<ul class="file-list">';
+                        structure[key].forEach(file => {
+                            const filePath = path + '/' + file;
+                            const fileIcon = getFileTypeIcon(file);
+                            const fileType = getFileTypeClass(file);
+                            const isPreviewable = isPreviewableFile(file);
+                            const clickHandler = isPreviewable ? `onclick="previewFile('${file}', '${filePath}'); return false;"` : 'target="_blank"';
+                            const isImage = isImageFile(file);
+                            const isVideo = isVideoFile(file);
+                            const isFont = isFontFile(file);
+                            const imageClass = isImage ? ' image' : '';
+                            const videoClass = isVideo ? ' video' : '';
+                            const fontClass = isFont ? ' font-file' : '';
+                            const backgroundStyle = isImage ? ` style="--thumbnail-url: url('${filePath}');"` : '';
+                            const fontStyle = isFont ? ` data-font-url="${filePath}" data-font-name="${file.replace(/\.[^/.]+$/, '')}"` : '';
+                            html += `<li data-filename="${file}" data-path="${filePath}"><a href="${filePath}" ${clickHandler}><i class="file-icon ${fileType} ${fileIcon}${imageClass}${videoClass}"${backgroundStyle}></i><span class="file-name${fontClass}"${fontStyle}>${file}</span></a><button class="copy-btn" onclick="copyFileUrl('${filePath}')"><i class="fas fa-copy"></i></button></li>`;
+                        });
+                        html += '</ul>';
+                        html += '</div>';
+                        html += '</div>';
+                    } else {
+                        // 递归处理子目录
+                        html += '<div class="directory">';
+                        html += `<div class="directory-header"><i class="fas fa-chevron-right toggle-icon"></i><i class="fas fa-folder directory-icon"></i><h2>${key}</h2></div>`;
+                        html += '<div class="collapsible-content collapsed">';
+                        html += generateDirectoryHTML(structure[key], path + '/' + key);
+                        html += '</div>';
+                        html += '</div>';
+                    }
+                }
+            }
+
+            return html;
+        }
+
+        // 复制文件URL到剪贴板
+        function copyFileUrl(filePath) {
+            // 确保filePath前只有一个斜杠
+            filePath = filePath.replace(/^\/+/, '/');
+            const fullUrl = window.location.origin + filePath;
+            navigator.clipboard.writeText(fullUrl).then(() => {
+                // 获取触发此函数的按钮元素
+                const buttons = document.querySelectorAll('.copy-btn');
+                let clickedButton = null;
+
+                // 尝试找到正在处理的按钮（通过事件委托或更简单的方式）
+                // 这里使用一个简单的方法：给按钮添加一个临时的标识符
+                buttons.forEach(btn => {
+                    if (btn.onclick && btn.onclick.toString().includes(filePath)) {
+                        clickedButton = btn;
+                    }
+                });
+
+                // 显示复制成功动画
+                if (clickedButton) {
+                    clickedButton.classList.add('success');
+                    setTimeout(() => {
+                        clickedButton.classList.remove('success');
+                    }, 600); // 匹配动画持续时间
+                }
+
+                // 显示复制成功提示（Toast）
+                const toast = document.createElement('div');
+                toast.className = 'copy-toast';
+                toast.innerHTML = '<i class="fas fa-check-circle"></i> 已复制到剪贴板！';
+                document.body.appendChild(toast);
+
+                // 触发动画
+                setTimeout(() => toast.classList.add('show'), 10);
+
+                // 2秒后隐藏并移除
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 400); // 等待动画完成
+                }, 2000);
+            }).catch(err => {
+                console.error('复制失败:', err);
+
+                // 显示复制失败提示
+                const toast = document.createElement('div');
+                toast.className = 'copy-toast';
+                toast.innerHTML = '<i class="fas fa-times-circle"></i> 复制失败，请重试！';
+                toast.style.background = '#dc3545';
+                toast.style.boxShadow = '0 8px 24px rgba(220, 53, 69, 0.3)';
+                document.body.appendChild(toast);
+
+                setTimeout(() => toast.classList.add('show'), 10);
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 400);
+                }, 2000);
+            });
+        }
+
+        // 预览文件内容
+        function previewFile(fileName, filePath) {
+            // 显示模态框
+            const modal = document.getElementById('preview-modal');
+            const title = document.getElementById('preview-title');
+            const content = document.getElementById('preview-content');
+            const copyBtn = document.getElementById('copy-preview-btn');
+
+            // 设置标题
+            title.textContent = `文件预览: ${fileName}`;
+
+            // 显示加载中
+            content.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在加载文件内容...';
+
+            // 检查是否为图片文件或视频文件
+            const isImage = isImageFile(fileName);
+            const isVideo = isVideoFile(fileName);
+
+            // 隐藏复制按钮
+            copyBtn.style.display = 'none';
+
+            // 显示模态框
+            modal.style.display = 'block';
+            // 延迟添加show类以触发动画
+            setTimeout(() => {
+                modal.classList.add('show');
+            }, 10);
+
+            if (isImage) {
+                // 图片文件预览
+                const img = document.createElement('img');
+                img.className = 'preview-image';
+                img.src = filePath;
+                img.alt = fileName;
+
+                // 添加加载失败处理
+                img.onerror = function () {
+                    content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 图片加载失败</div>`;
+                };
+
+                // 移除之前的内容类并添加图片预览类
+                content.className = 'image-preview';
+                content.innerHTML = '';
+                content.appendChild(img);
+            } else if (isVideo) {
+                // 视频文件预览
+                const video = document.createElement('video');
+                video.className = 'preview-video';
+                video.controls = true;
+                video.preload = 'metadata';
+                video.style.width = '100%';
+                video.style.maxHeight = '70vh';
+
+                // 移除之前的内容类并添加视频预览类
+                content.className = 'video-preview';
+                content.innerHTML = '';
+                content.appendChild(video);
+
+                // 处理不同的视频格式
+                const fileType = getFileTypeClass(fileName);
+                if (fileType === 'm3u8') {
+                    // HLS流处理，需要HLS.js库
+                    if (typeof Hls !== 'undefined') {
+                        const hls = new Hls();
+                        hls.loadSource(filePath);
+                        hls.attachMedia(video);
+                        hls.on(Hls.Events.MANIFEST_PARSED, function () {
+                            // 视频已准备好播放
+                        });
+
+                        // 添加HLS错误处理
+                        hls.on(Hls.Events.ERROR, function (event, data) {
+                            console.error('HLS Error:', data);
+                            if (data.fatal) {
+                                switch (data.type) {
+                                    case Hls.ErrorTypes.NETWORK_ERROR:
+                                        // 网络错误，尝试重新加载
+                                        hls.startLoad();
+                                        break;
+                                    case Hls.ErrorTypes.MEDIA_ERROR:
+                                        // 媒体错误，视频加载失败
+                                        content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 视频播放失败</div>`;
+                                        break;
+                                    default:
+                                        // 其他致命错误
+                                        content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 视频加载失败</div>`;
+                                        hls.destroy();
+                                        break;
+                                }
+                            }
+                        });
+                    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                        // 如果浏览器原生支持HLS (Safari)
+                        video.src = filePath;
+
+                        // 添加加载失败处理
+                        video.onerror = function () {
+                            content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> HLS视频加载失败</div>`;
+                        };
+                    } else {
+                        // 浏览器不支持HLS且没有HLS.js库
+                        content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 浏览器不支持HLS流播放</div>`;
+                    }
+                } else if (fileType === 'ts') {
+                    // TS文件处理：使用动态生成的m3u8播放列表播放单个TS文件
+                    if (typeof Hls !== 'undefined') {
+                        // 动态生成包含单个TS文件的m3u8播放列表
+                        // 确保使用完整的URL路径
+                        const fullFilePath = new URL(filePath, window.location.origin).href;
+                        const m3u8Content = `#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-TARGETDURATION:10
+#EXT-X-MEDIA-SEQUENCE:0
+#EXTINF:10.0,
+${fullFilePath}
+#EXT-X-ENDLIST`;
+
+                        // 创建Blob对象
+                        const blob = new Blob([m3u8Content], { type: 'application/vnd.apple.mpegurl' });
+                        // 创建临时URL
+                        const m3u8Url = URL.createObjectURL(blob);
+
+                        // 使用HLS.js播放动态生成的m3u8
+                        currentHlsInstance = new Hls();
+                        currentTempUrl = m3u8Url;
+                        currentHlsInstance.loadSource(m3u8Url);
+                        currentHlsInstance.attachMedia(video);
+                        currentHlsInstance.on(Hls.Events.MANIFEST_PARSED, function () {
+                            // 视频已准备好播放
+                        });
+
+                        // 添加HLS错误处理
+                        currentHlsInstance.on(Hls.Events.ERROR, function (event, data) {
+                            console.error('HLS Error:', data);
+                            if (data.fatal) {
+                                switch (data.type) {
+                                    case Hls.ErrorTypes.NETWORK_ERROR:
+                                        // 网络错误，尝试重新加载
+                                        currentHlsInstance.startLoad();
+                                        break;
+                                    case Hls.ErrorTypes.MEDIA_ERROR:
+                                        // 媒体错误，视频加载失败
+                                        content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 视频播放失败，请检查文件格式</div>`;
+                                        break;
+                                    default:
+                                        // 其他致命错误
+                                        content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 视频加载失败</div>`;
+                                        currentHlsInstance.destroy();
+                                        break;
+                                }
+                            }
+                        });
+                    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                        // 如果浏览器原生支持HLS (Safari)
+                        // 动态生成包含单个TS文件的m3u8播放列表
+                        // 确保使用完整的URL路径
+                        const fullFilePath = new URL(filePath, window.location.origin).href;
+                        const m3u8Content = `#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-TARGETDURATION:10
+#EXT-X-MEDIA-SEQUENCE:0
+#EXTINF:10.0,
+${fullFilePath}
+#EXT-X-ENDLIST`;
+
+                        // 创建Blob对象
+                        const blob = new Blob([m3u8Content], { type: 'application/vnd.apple.mpegurl' });
+                        // 创建临时URL
+                        currentTempUrl = URL.createObjectURL(blob);
+
+                        video.src = currentTempUrl;
+
+                        // 添加加载失败处理
+                        video.onerror = function () {
+                            content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 单个TS文件无法直接播放，请使用m3u8播放列表</div>`;
+                        };
+                    } else {
+                        // 浏览器不支持HLS且没有HLS.js库
+                        content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 浏览器不支持HLS流播放</div>`;
+                    }
+                } else {
+                    // 普通视频文件处理
+                    video.src = filePath;
+
+                    // 添加加载失败处理
+                    video.onerror = function () {
+                        content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 视频加载失败</div>`;
+                    };
+                    // 普通视频文件处理
+                    video.src = filePath;
+                }
+            } else {
+                // 文档文件预览
+                // 获取文件内容
+                fetch(filePath)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('文件加载失败');
+                        }
+                        return response.text();
+                    })
+                    .then(data => {
+                        // 移除之前的内容类
+                        content.className = '';
+
+                        // 检查是否为代码文件并添加相应的类
+                        const fileType = getFileTypeClass(fileName);
+                        const codeTypes = ['css', 'js', 'html', 'json', 'xml', 'php', 'py', 'java', 'cpp', 'c', 'sql'];
+
+                        if (fileType === 'md') {
+                            // Markdown文件处理
+                            content.className = 'markdown-preview';
+                            content.removeAttribute('data-language');
+                            // 隐藏复制按钮
+                            copyBtn.style.display = 'none';
+
+                            // 使用marked.js将Markdown转换为HTML
+                            try {
+                                const html = marked.parse(data);
+                                content.innerHTML = html;
+                            } catch (error) {
+                                console.error('Markdown解析失败:', error);
+                                content.textContent = data;
+                            }
+                        } else if (codeTypes.includes(fileType)) {
+                            content.className = 'code-preview';
+                            content.setAttribute('data-language', fileType);
+                            // 显示复制按钮
+                            copyBtn.style.display = 'flex';
+
+                            // 生成带行号的代码
+                            const lines = data.split('\n');
+                            const lineNumbers = document.createElement('div');
+                            lineNumbers.className = 'line-numbers';
+                            const codeContent = document.createElement('div');
+                            codeContent.className = 'code-content';
+
+                            // 添加行号和代码
+                            lines.forEach((line, index) => {
+                                const lineNumber = document.createElement('span');
+                                lineNumber.className = 'line-number';
+                                lineNumber.textContent = index + 1;
+                                lineNumbers.appendChild(lineNumber);
+                            });
+
+                            codeContent.textContent = data;
+
+                            // 清空并添加新内容
+                            content.innerHTML = '';
+                            content.appendChild(lineNumbers);
+                            content.appendChild(codeContent);
+                        } else {
+                            content.className = '';
+                            content.removeAttribute('data-language');
+                            // 隐藏复制按钮
+                            copyBtn.style.display = 'none';
+                            // 显示文件内容
+                            content.textContent = data;
+                        }
+                    })
+                    .catch(error => {
+                        content.className = '';
+                        content.innerHTML = `<div style="color: red;"><i class="fas fa-exclamation-triangle"></i> 预览失败: ${error.message}</div>`;
+                        console.error('预览失败:', error);
+                    });
+            }
+        }
+
+        // 关闭预览模态框
+        function closePreviewModal() {
+            const modal = document.getElementById('preview-modal');
+
+            // 清理HLS实例和临时URL
+            if (currentHlsInstance) {
+                currentHlsInstance.destroy();
+                currentHlsInstance = null;
+            }
+            if (currentTempUrl) {
+                URL.revokeObjectURL(currentTempUrl);
+                currentTempUrl = null;
+            }
+
+            // 先添加hide类触发关闭动画
+            modal.classList.remove('show');
+            modal.classList.add('hide');
+
+            // 动画完成后隐藏模态框
+            setTimeout(() => {
+                modal.style.display = 'none';
+                modal.classList.remove('hide');
+            }, 300); // 与动画持续时间匹配
+        }
+
+        // 复制预览内容
+        function copyPreviewContent() {
+            const content = document.getElementById('preview-content');
+            const copyBtn = document.getElementById('copy-preview-btn');
+            const originalText = copyBtn.innerHTML;
+
+            // 获取预览内容
+            let textToCopy;
+            if (content.classList.contains('code-preview')) {
+                // 如果是代码预览，获取代码内容部分
+                const codeContent = content.querySelector('.code-content');
+                textToCopy = codeContent ? codeContent.textContent : content.textContent;
+            } else {
+                textToCopy = content.textContent;
+            }
+
+            // 复制到剪贴板
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                // 显示复制成功提示
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> 已复制';
+                copyBtn.style.backgroundColor = '#27ae60';
+
+                // 恢复原始文本
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                    copyBtn.style.backgroundColor = '#6c5ce7';
+                }, 2000);
+            }).catch(err => {
+                console.error('复制失败:', err);
+                copyBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> 复制失败';
+                copyBtn.style.backgroundColor = '#e74c3c';
+
+                // 恢复原始文本
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                    copyBtn.style.backgroundColor = '#6c5ce7';
+                }, 2000);
+            });
+        }
+
+        // 动态加载字体文件并应用到文件名上
+        function applyFontFiles() {
+            const fontElements = document.querySelectorAll('.font-file');
+            fontElements.forEach(element => {
+                const fontUrl = element.getAttribute('data-font-url');
+                const fontName = element.getAttribute('data-font-name');
+                if (fontUrl && fontName) {
+                    // 检查浏览器是否支持FontFace API
+                    if ('FontFace' in window) {
+                        try {
+                            const fontFace = new FontFace(fontName, `url('${fontUrl}')`);
+                            fontFace.load().then(loadedFont => {
+                                document.fonts.add(loadedFont);
+                                element.style.fontFamily = fontName;
+                                element.classList.add('font-loaded');
+                            }).catch(error => {
+                                console.warn('Failed to load font:', fontName, error);
+                                // 加载失败时不做任何处理，保持默认字体
+                            });
+                        } catch (error) {
+                            console.warn('Error creating FontFace:', fontName, error);
+                        }
+                    }
+                }
+            });
+        }
+
+
+
+        // 高亮匹配文本
+        function highlightText(text, query) {
+            if (!query) return text;
+            const regex = new RegExp(`(${query})`, 'gi');
+            return text.replace(regex, '<span class="highlight">$1</span>');
+        }
+
+        // 搜索功能
+        function searchFiles(query) {
+            const fileItems = document.querySelectorAll('.file-list li');
+            const directories = document.querySelectorAll('.directory');
+            let matchCount = 0;
+
+            // 移除之前的高亮
+            fileItems.forEach(item => {
+                const fileNameElement = item.querySelector('.file-name');
+                if (fileNameElement) {
+                    fileNameElement.innerHTML = fileNameElement.textContent;
+                }
+            });
+
+            // 更新搜索统计
+            const searchStats = document.getElementById('search-stats');
+
+            if (query === '') {
+                // 搜索为空，显示所有文件
+                fileItems.forEach((item, index) => {
+                    item.style.display = 'flex';
+                    item.classList.remove('search-match');
+                    // 添加淡入动画
+                    item.style.opacity = '0';
+                    item.style.transform = 'translateY(10px)';
+                    item.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                    setTimeout(() => {
+                        item.style.opacity = '1';
+                        item.style.transform = 'translateY(0)';
+                    }, index * 20);
+                });
+
+                directories.forEach((dir, index) => {
+                    dir.style.display = 'block';
+                    dir.classList.remove('search-match');
+                });
+
+                searchStats.classList.remove('show');
+                searchStats.classList.remove('not-found');
+                searchStats.classList.remove('searching');
+                return;
+            }
+
+            // 按匹配度排序文件
+            const matches = [];
+
+            fileItems.forEach(item => {
+                const fileName = item.dataset.filename;
+                const filePath = item.dataset.path;
+                const fileNameElement = item.querySelector('.file-name');
+
+                const fileNameLower = fileName.toLowerCase();
+                const filePathLower = filePath.toLowerCase();
+                const queryLower = query.toLowerCase();
+
+                // 计算匹配度分数
+                let score = 0;
+
+                // 完全匹配文件名
+                if (fileNameLower === queryLower) {
+                    score += 100;
+                }
+                // 文件名开头匹配
+                else if (fileNameLower.startsWith(queryLower)) {
+                    score += 50;
+                }
+                // 文件名包含
+                else if (fileNameLower.includes(queryLower)) {
+                    score += 25;
+                }
+                // 文件路径包含
+                if (filePathLower.includes(queryLower)) {
+                    score += 10;
+                }
+
+                if (score > 0) {
+                    matches.push({ item, fileName, filePath, score });
+                    matchCount++;
+                }
+            });
+
+            // 默认隐藏所有项目
+            fileItems.forEach(item => {
+                item.style.display = 'none';
+                item.classList.remove('search-match');
+            });
+
+            directories.forEach(dir => {
+                dir.style.display = 'none';
+                dir.classList.remove('search-match');
+            });
+
+            // 按匹配度排序
+            matches.sort((a, b) => b.score - a.score);
+
+            // 显示匹配的文件并高亮
+            matches.forEach((match, index) => {
+                const { item, fileName, filePath } = match;
+                const fileNameElement = item.querySelector('.file-name');
+
+                // 为搜索匹配项设置索引，用于动画延迟
+                item.style.setProperty('--item-index', index);
+
+                item.style.display = 'flex';
+                item.classList.add('search-match');
+
+                // 高亮匹配的文件名
+                if (fileNameElement) {
+                    const highlightedName = highlightText(fileName, query);
+                    fileNameElement.innerHTML = highlightedName;
+                }
+
+                // 确保父目录可见并展开
+                let parent = item.closest('.directory');
+                while (parent) {
+                    parent.style.display = 'block';
+                    parent.classList.add('search-match');
+                    const collapsibleContent = parent.querySelector('.collapsible-content');
+                    const toggleIcon = parent.querySelector('.toggle-icon');
+
+                    if (collapsibleContent && collapsibleContent.classList.contains('collapsed')) {
+                        collapsibleContent.classList.remove('collapsed');
+                    }
+
+                    if (toggleIcon && toggleIcon.classList.contains('collapsed')) {
+                        toggleIcon.classList.remove('collapsed');
+                    }
+
+                    parent = parent.parentElement.closest('.directory');
+                }
+            });
+
+            // 更新搜索统计
+            if (matchCount > 0) {
+                searchStats.innerHTML = `<i class="fas fa-search"></i> 找到 <span class="stat-number">${matchCount}</span> 个匹配结果`;
+                searchStats.classList.remove('not-found');
+            } else {
+                searchStats.innerHTML = `<i class="fas fa-exclamation-triangle"></i> 未找到匹配的文件`;
+                searchStats.classList.add('not-found');
+            }
+
+            // 触发显示动画
+            searchStats.classList.add('show');
+
+            // 数字动画
+            const statNumber = searchStats.querySelector('.stat-number');
+            if (statNumber) {
+                statNumber.style.animation = 'none';
+                setTimeout(() => {
+                    statNumber.style.animation = 'bounceIn 0.6s ease forwards';
+                }, 10);
+            }
+        }
+
+        // 页面加载完成后生成目录
+        document.addEventListener('DOMContentLoaded', function () {
+            const container = document.getElementById('file-container');
+
+            // 生成目录结构
+            container.innerHTML = generateDirectoryHTML(directoryStructure);
+
+            // 搜索功能
+            const searchInput = document.getElementById('search-input');
+            const clearSearchBtn = document.querySelector('.clear-search');
+
+            // 监听搜索输入变化
+            searchInput.addEventListener('input', function (e) {
+                const query = e.target.value;
+
+                // 更新清除按钮的可见性
+                if (query === '') {
+                    clearSearchBtn.classList.remove('visible');
+                    searchInput.classList.remove('searching');
+                    // 重置显示
+                    const fileItems = document.querySelectorAll('.file-list li');
+                    const directories = document.querySelectorAll('.directory');
+
+                    fileItems.forEach(item => {
+                        item.style.display = 'flex';
+                    });
+
+                    directories.forEach(dir => {
+                        dir.style.display = 'block';
+                    });
+
+                    // 重置搜索统计
+                    const searchStats = document.getElementById('search-stats');
+                    searchStats.style.display = 'none';
+                } else {
+                    // 显示清除按钮
+                    clearSearchBtn.classList.add('visible');
+                    // 添加搜索中状态
+                    searchInput.classList.add('searching');
+                    searchFiles(query);
+                }
+            });
+
+            // 实现清除搜索按钮功能
+            clearSearchBtn.addEventListener('click', function () {
+                searchInput.value = '';
+                clearSearchBtn.classList.remove('visible');
+                searchInput.classList.remove('searching');
+
+                // 重置显示
+                const fileItems = document.querySelectorAll('.file-list li');
+                const directories = document.querySelectorAll('.directory');
+
+                fileItems.forEach(item => {
+                    item.style.display = 'flex';
+                    item.classList.remove('search-match');
+                    // 移除高亮
+                    const fileNameElement = item.querySelector('.file-name');
+                    if (fileNameElement) {
+                        fileNameElement.innerHTML = fileNameElement.textContent;
+                    }
+                });
+
+                directories.forEach(dir => {
+                    dir.style.display = 'block';
+                    dir.classList.remove('search-match');
+                });
+
+                // 重置搜索统计
+                const searchStats = document.getElementById('search-stats');
+                searchStats.style.display = 'none';
+            });
+
+            // 添加文件夹收缩/展开功能
+            const directoryHeaders = document.querySelectorAll('.directory-header');
+            const collapsibleContents = document.querySelectorAll('.collapsible-content');
+
+            // 确保所有内容区域默认折叠
+            collapsibleContents.forEach(content => {
+                content.classList.add('collapsed');
+            });
+
+            directoryHeaders.forEach(header => {
+                // 确保所有箭头默认折叠
+                const toggleIcon = header.querySelector('.toggle-icon');
+                if (toggleIcon) {
+                    toggleIcon.classList.add('collapsed');
+                }
+
+                header.addEventListener('click', function () {
+                    const toggleIcon = this.querySelector('.toggle-icon');
+                    const collapsibleContent = this.nextElementSibling;
+
+                    if (collapsibleContent && collapsibleContent.classList.contains('collapsible-content')) {
+                        toggleIcon.classList.toggle('collapsed');
+                        collapsibleContent.classList.toggle('collapsed');
+                    }
+                });
+            });
+
+            // 添加预览模态框关闭功能
+            const modal = document.getElementById('preview-modal');
+            const closeBtn = document.querySelector('.close-btn');
+
+            // 点击关闭按钮
+            closeBtn.addEventListener('click', closePreviewModal);
+
+            // 点击模态框外部关闭
+            modal.addEventListener('click', function (event) {
+                if (event.target === modal) {
+                    closePreviewModal();
+                }
+            });
+
+            // 按ESC键关闭
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    closePreviewModal();
+                }
+            });
+
+            // 加载并应用字体文件
+            applyFontFiles();
+
+            // 为文件列表项添加交错动画效果
+            const fileListItems = document.querySelectorAll('.file-list li');
+            fileListItems.forEach((item, index) => {
+                // 为每个列表项设置CSS变量，用于动态动画延迟
+                item.style.setProperty('--item-index', index);
+            });
+
+            // 滚动监听功能 - 激活滚动效果
+            window.addEventListener('scroll', function () {
+                const scrollPosition = window.scrollY;
+
+                // 添加滚动类来激活容器阴影效果
+                if (scrollPosition > 10) {
+                    document.body.classList.add('scroll-active');
+                } else {
+                    document.body.classList.remove('scroll-active');
+                }
+            });
+
+            // 北京时间时钟功能
+            function updateBeijingTime() {
+                const now = new Date();
+                // 转换为北京时间（UTC+8）
+                const utc8Time = new Date(now.getTime() + 8 * 60 * 60 * 1000);
+
+                // 更新时间
+                const hours = utc8Time.getUTCHours().toString().padStart(2, '0');
+                const minutes = utc8Time.getUTCMinutes().toString().padStart(2, '0');
+                const seconds = utc8Time.getUTCSeconds().toString().padStart(2, '0');
+                const timeString = `${hours}:${minutes}:${seconds}`;
+                document.getElementById('clock-time').textContent = timeString;
+
+                // 更新日期
+                const year = utc8Time.getUTCFullYear();
+                const month = (utc8Time.getUTCMonth() + 1).toString().padStart(2, '0');
+                const date = utc8Time.getUTCDate().toString().padStart(2, '0');
+                const dateString = `${year}年${month}月${date}日`;
+                document.getElementById('clock-date').textContent = dateString;
+            }
+
+            // 初始化时钟并每秒更新
+            updateBeijingTime();
+            setInterval(updateBeijingTime, 1000);
+        });
+    </script>
+</body>
+
+</html>
