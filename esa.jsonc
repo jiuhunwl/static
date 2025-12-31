@@ -1,4 +1,5 @@
 {
-  "assets": ".",
-  "function_js_file": null
+  "assets": "./",
+  "function_js_file": "",
+  "assets_dir": "."
 }
