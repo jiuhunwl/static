@@ -1,0 +1,16 @@
+{
+  "assets": [
+    "index.html",
+    "css/**/*",
+    "js/**/*",
+    "img/**/*",
+    "fonts/**/*",
+    "webfonts/**/*",
+    "BugPk/**/*",
+    "blog/**/*",
+    "videos/**/*",
+    "static/**/*",
+    "package.json"
+  ],
+  "function_js_file": null
+}
