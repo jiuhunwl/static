@@ -12,6 +12,28 @@
         initStatsWidget();
     }
 
+    // 监听 Bootstrap 模态框显示事件，重新加载统计数据
+    document.addEventListener('shown.bs.modal', function(e) {
+        if (e.target && e.target.id === 'modal-stats') {
+            const container = document.getElementById('umami-stats-widget');
+            if (container && container.shadowRoot) {
+                const shadow = container.shadowRoot;
+                // 触发重新加载
+                const settingsBtn = shadow.getElementById('settings-toggle');
+                const timeSelector = shadow.getElementById('time-selector');
+                const timeDisplay = shadow.getElementById('time-display');
+                
+                // 显示设置按钮和隐藏的时间选择器
+                if (settingsBtn) settingsBtn.style.display = 'block';
+                if (timeSelector) timeSelector.style.display = 'none';
+                if (timeDisplay) timeDisplay.style.display = 'flex';
+                
+                // 加载默认数据
+                loadStats('today', null, shadow);
+            }
+        }
+    });
+
     /**
      * 初始化统计组件
      */
@@ -158,6 +180,8 @@
                 border-radius: var(--radius-lg);
                 padding: 14px;
                 box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+                max-width: 800px;
+                margin: 0 auto;
             }
 
             .stats-header {
