@@ -49,37 +49,42 @@
         return `
             <div class="stats-widget">
                 <div class="stats-header">
-                    <div class="time-selector">
-                        <button class="time-btn active" data-range="today" title="查看今天数据">
-                            <span class="btn-icon">📅</span>
-                            <span class="btn-text">今天</span>
-                        </button>
-                        <button class="time-btn" data-range="yesterday" title="查看昨天数据">
-                            <span class="btn-icon">📆</span>
-                            <span class="btn-text">昨天</span>
-                        </button>
-                        <button class="time-btn" data-range="week" title="查看近7天数据">
-                            <span class="btn-icon">📊</span>
-                            <span class="btn-text">7天</span>
-                        </button>
-                        <button class="time-btn" data-range="month" title="查看近30天数据">
-                            <span class="btn-icon">📈</span>
-                            <span class="btn-text">30天</span>
-                        </button>
-                        <button class="time-btn" data-range="custom" title="自定义时间范围">
-                            <span class="btn-icon">⚙️</span>
-                            <span class="btn-text">自定义</span>
-                        </button>
+                    <h3 class="stats-title"><span class="title-icon">📊</span>网站统计</h3>
+                    <button class="settings-btn" id="settings-toggle" title="设置时间范围">
+                        <span class="settings-icon">⚙️</span>
+                    </button>
+                </div>
+                <div class="time-selector" id="time-selector" style="display:none;">
+                    <button class="time-btn active" data-range="today" title="查看今天数据">
+                        <span class="btn-icon">📅</span>
+                        <span class="btn-text">今天</span>
+                    </button>
+                    <button class="time-btn" data-range="yesterday" title="查看昨天数据">
+                        <span class="btn-icon">📆</span>
+                        <span class="btn-text">昨天</span>
+                    </button>
+                    <button class="time-btn" data-range="week" title="查看近7天数据">
+                        <span class="btn-icon">📊</span>
+                        <span class="btn-text">7天</span>
+                    </button>
+                    <button class="time-btn" data-range="month" title="查看近30天数据">
+                        <span class="btn-icon">📈</span>
+                        <span class="btn-text">30天</span>
+                    </button>
+                    <button class="time-btn" data-range="custom" title="自定义时间范围">
+                        <span class="btn-icon">🔧</span>
+                        <span class="btn-text">自定义</span>
+                    </button>
+                </div>
+                <div class="time-display" id="time-display">
+                    <div class="time-range-badge">
+                        <span class="time-icon">🕐</span>
+                        <span class="time-text" id="stats-time-range">加载中...</span>
+                        <span class="refresh-icon" id="refresh-icon" style="display:none;">↻</span>
                     </div>
-                    <div class="time-display">
-                        <div class="time-range-badge">
-                            <span class="time-icon">🕐</span>
-                            <span class="time-text" id="stats-time-range">加载中...</span>
-                        </div>
-                        <button class="custom-time-trigger" id="custom-time-btn" style="display:none;">
-                            <span>修改时间</span>
-                        </button>
-                    </div>
+                    <button class="custom-time-trigger" id="custom-time-btn" style="display:none;">
+                        <span>修改时间</span>
+                    </button>
                 </div>
                 <div class="custom-panel" id="custom-time-panel" style="display:none;">
                     <div class="panel-header">
@@ -143,45 +148,90 @@
 
             .umami-stats-wrapper {
                 width: 100%;
-                max-width: 1200px;
+                max-width: 500px;
                 margin: 0 auto;
-                padding: 16px;
+                padding: 10px;
             }
 
             .stats-widget {
-                background: var(--bg-color);
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
                 border-radius: var(--radius-lg);
-                padding: 20px;
+                padding: 14px;
+                box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
             }
 
             .stats-header {
                 display: flex;
                 flex-wrap: wrap;
-                gap: 16px;
+                gap: 12px;
                 align-items: center;
-                justify-content: space-between;
-                margin-bottom: 20px;
-                padding-bottom: 16px;
-                border-bottom: 1px solid var(--border-color);
+                justify-content: center;
+                margin-bottom: 14px;
+                padding-bottom: 12px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+                position: relative;
+            }
+
+            .stats-title {
+                font-size: 16px;
+                font-weight: 600;
+                color: #ffffff;
+                margin: 0;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .title-icon {
+                font-size: 18px;
+            }
+
+            .settings-btn {
+                position: absolute;
+                right: 0;
+                top: 50%;
+                transform: translateY(-50%);
+                width: 32px;
+                height: 32px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: rgba(255, 255, 255, 0.2);
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                border-radius: 8px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+
+            .settings-btn:hover {
+                background: rgba(255, 255, 255, 0.3);
+                border-color: rgba(255, 255, 255, 0.5);
+                transform: translateY(-50%) rotate(90deg);
+            }
+
+            .settings-icon {
+                font-size: 16px;
             }
 
             .time-selector {
                 display: flex;
                 flex-wrap: wrap;
-                gap: 8px;
+                gap: 6px;
+                justify-content: center;
+                width: 100%;
             }
 
             .time-btn {
                 display: inline-flex;
                 align-items: center;
-                gap: 6px;
-                padding: 8px 16px;
+                gap: 5px;
+                padding: 6px 12px;
                 border: 1px solid var(--border-color);
                 background: var(--card-bg);
                 color: var(--text-secondary);
                 border-radius: var(--radius);
                 cursor: pointer;
-                font-size: 14px;
+                font-size: 12px;
                 font-weight: 500;
                 transition: all 0.2s ease;
                 white-space: nowrap;
@@ -202,45 +252,61 @@
             }
 
             .btn-icon {
-                font-size: 16px;
+                font-size: 13px;
             }
 
             .time-display {
                 display: flex;
                 align-items: center;
-                gap: 12px;
+                justify-content: center;
+                gap: 10px;
             }
 
             .time-range-badge {
                 display: inline-flex;
                 align-items: center;
-                gap: 8px;
-                padding: 10px 16px;
-                background: var(--card-bg);
-                border: 1px solid var(--border-color);
-                border-radius: var(--radius);
-                font-size: 13px;
-                color: var(--text-secondary);
-                box-shadow: var(--shadow-sm);
+                gap: 6px;
+                padding: 6px 14px;
+                background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+                border-radius: 20px;
+                font-size: 11px;
+                color: #ffffff;
+                box-shadow: 0 4px 15px rgba(240, 147, 251, 0.3);
+                font-weight: 500;
             }
 
             .time-icon {
-                font-size: 14px;
+                font-size: 12px;
             }
 
             .time-text {
-                font-weight: 500;
-                color: var(--text-primary);
+                font-weight: 600;
+                color: #ffffff;
+            }
+
+            .refresh-icon {
+                font-size: 12px;
+                margin-left: 6px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                animation: spin 1s linear infinite;
+                transform-origin: center center;
+            }
+
+            @keyframes spin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
             }
 
             .custom-time-trigger {
-                padding: 8px 14px;
+                padding: 6px 12px;
                 background: var(--card-bg);
                 border: 1px dashed var(--primary-color);
                 color: var(--primary-color);
                 border-radius: var(--radius);
                 cursor: pointer;
-                font-size: 13px;
+                font-size: 12px;
                 font-weight: 500;
                 transition: all 0.2s ease;
             }
@@ -255,7 +321,7 @@
                 background: var(--card-bg);
                 border-radius: var(--radius);
                 box-shadow: var(--shadow-lg);
-                margin-bottom: 20px;
+                margin-bottom: 14px;
                 overflow: hidden;
                 animation: slideDown 0.3s ease;
             }
@@ -269,20 +335,20 @@
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
-                padding: 16px 20px;
+                padding: 12px 16px;
                 background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
                 border-bottom: 1px solid var(--border-color);
             }
 
             .panel-title {
-                font-size: 15px;
+                font-size: 13px;
                 font-weight: 600;
                 color: var(--text-primary);
             }
 
             .panel-close {
-                width: 28px;
-                height: 28px;
+                width: 24px;
+                height: 24px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -291,7 +357,7 @@
                 color: var(--text-secondary);
                 cursor: pointer;
                 border-radius: var(--radius-sm);
-                font-size: 16px;
+                font-size: 14px;
                 transition: all 0.2s ease;
             }
 
@@ -301,29 +367,29 @@
             }
 
             .panel-body {
-                padding: 20px;
+                padding: 14px;
                 display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-                gap: 16px;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 12px;
             }
 
             .time-input-group label {
                 display: flex;
                 flex-direction: column;
-                gap: 8px;
+                gap: 6px;
             }
 
             .input-label {
-                font-size: 13px;
+                font-size: 11px;
                 font-weight: 500;
                 color: var(--text-secondary);
             }
 
             .time-input-group input[type="datetime-local"] {
-                padding: 10px 12px;
+                padding: 8px 10px;
                 border: 1px solid var(--border-color);
                 border-radius: var(--radius-sm);
-                font-size: 14px;
+                font-size: 12px;
                 color: var(--text-primary);
                 background: var(--bg-color);
                 transition: all 0.2s ease;
@@ -338,16 +404,16 @@
             .panel-footer {
                 display: flex;
                 justify-content: flex-end;
-                gap: 12px;
-                padding: 16px 20px;
+                gap: 10px;
+                padding: 12px 14px;
                 border-top: 1px solid var(--border-color);
                 background: var(--bg-color);
             }
 
             .btn-primary, .btn-secondary {
-                padding: 10px 20px;
+                padding: 7px 16px;
                 border-radius: var(--radius-sm);
-                font-size: 14px;
+                font-size: 12px;
                 font-weight: 500;
                 cursor: pointer;
                 transition: all 0.2s ease;
@@ -382,17 +448,17 @@
             .stats-grid {
                 display: grid;
                 grid-template-columns: repeat(4, 1fr);
-                gap: 16px;
+                gap: 12px;
             }
 
             .stat-card {
-                background: var(--card-bg);
-                padding: 24px 20px;
-                border-radius: var(--radius);
-                box-shadow: var(--shadow-sm);
+                background: #ffffff;
+                padding: 16px 12px;
+                border-radius: 12px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.08);
                 text-align: center;
-                transition: all 0.3s ease;
-                border: 1px solid var(--border-color);
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                border: 1px solid rgba(102, 126, 234, 0.1);
                 position: relative;
                 overflow: hidden;
             }
@@ -404,47 +470,73 @@
                 left: 0;
                 right: 0;
                 height: 3px;
-                background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+                background: linear-gradient(90deg, #667eea, #764ba2);
                 opacity: 0;
                 transition: opacity 0.3s ease;
             }
 
             .stat-card:hover {
-                transform: translateY(-4px);
-                box-shadow: var(--shadow-lg);
+                transform: translateY(-6px);
+                box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2);
             }
 
             .stat-card:hover::before {
                 opacity: 1;
             }
 
+            .stat-card.breathing {
+                animation: breathe 2s ease-in-out infinite;
+            }
+
+            @keyframes breathe {
+                0%, 100% { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+                50% { box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15); }
+            }
+
             .stat-label {
-                font-size: 13px;
+                font-size: 11px;
                 color: var(--text-secondary);
-                margin-bottom: 12px;
+                margin-bottom: 8px;
                 font-weight: 500;
                 text-transform: uppercase;
-                letter-spacing: 0.5px;
+                letter-spacing: 0.3px;
             }
 
             .stat-value {
-                font-size: 32px;
-                font-weight: 700;
-                color: var(--text-primary);
-                margin-bottom: 8px;
-                background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+                font-size: 28px;
+                font-weight: 800;
+                color: #667eea;
+                margin-bottom: 6px;
+                background: linear-gradient(135deg, #667eea, #764ba2);
                 -webkit-background-clip: text;
                 -webkit-text-fill-color: transparent;
                 background-clip: text;
             }
 
             .stat-compare {
-                font-size: 12px;
+                font-size: 10px;
                 color: var(--text-secondary);
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                gap: 4px;
+                gap: 3px;
+            }
+
+            .stat-compare.compare-up {
+                color: #10b981;
+            }
+
+            .stat-compare.compare-down {
+                color: #ef4444;
+            }
+
+            .compare-icon {
+                font-size: 11px;
+                font-weight: bold;
+            }
+
+            .compare-text {
+                font-weight: 600;
             }
 
             .stat-card.skeleton {
@@ -460,30 +552,30 @@
 
             .skeleton-label, .skeleton-value, .skeleton-compare {
                 background: rgba(255,255,255,0.5);
-                border-radius: 4px;
+                border-radius: 3px;
                 margin: 0 auto;
             }
 
             .skeleton-label {
-                width: 80px;
-                height: 14px;
-                margin-bottom: 16px;
+                width: 60px;
+                height: 10px;
+                margin-bottom: 10px;
             }
 
             .skeleton-value {
-                width: 100px;
-                height: 36px;
-                margin-bottom: 12px;
+                width: 70px;
+                height: 24px;
+                margin-bottom: 8px;
             }
 
             .skeleton-compare {
-                width: 60px;
-                height: 12px;
+                width: 50px;
+                height: 10px;
             }
 
             .error-message {
                 text-align: center;
-                padding: 40px 24px;
+                padding: 24px 16px;
                 background: var(--card-bg);
                 border-radius: var(--radius);
                 box-shadow: var(--shadow);
@@ -491,72 +583,92 @@
             }
 
             .error-icon {
-                font-size: 48px;
-                margin-bottom: 16px;
+                font-size: 32px;
+                margin-bottom: 10px;
                 display: block;
             }
 
             .error-text {
                 color: #dc2626;
-                font-size: 15px;
+                font-size: 12px;
                 font-weight: 500;
             }
 
             /* 平板适配 - 820px以下 */
             @media (max-width: 820px) {
+                .umami-stats-wrapper {
+                    max-width: none;
+                }
+
                 .stats-grid {
                     grid-template-columns: repeat(4, 1fr);
-                    gap: 12px;
+                    gap: 10px;
                 }
 
                 .stat-card {
-                    padding: 16px 10px;
+                    padding: 12px 8px;
                 }
 
                 .stat-label {
-                    font-size: 11px;
-                    margin-bottom: 8px;
+                    font-size: 10px;
+                    margin-bottom: 5px;
                 }
 
                 .stat-value {
-                    font-size: 18px;
+                    font-size: 16px;
                 }
 
                 .stat-compare {
-                    font-size: 10px;
+                    font-size: 9px;
                 }
             }
 
-            /* 手机适配 - 保持4列等比例缩小 */
+            /* 手机适配 - 保持4列等宽 */
             @media (max-width: 640px) {
                 .umami-stats-wrapper {
-                    padding: 8px;
+                    max-width: none;
+                    padding: 6px;
                 }
 
                 .stats-widget {
-                    padding: 12px;
+                    padding: 10px;
                 }
 
                 .stats-header {
                     flex-direction: column;
-                    align-items: stretch;
-                    gap: 12px;
-                    margin-bottom: 16px;
-                    padding-bottom: 12px;
+                    align-items: center;
+                    gap: 10px;
+                    margin-bottom: 12px;
+                    padding-bottom: 10px;
+                }
+
+                .stats-title {
+                    font-size: 14px;
+                }
+
+                .settings-btn {
+                    position: static;
+                    transform: none;
+                    width: 28px;
+                    height: 28px;
+                }
+
+                .settings-btn:hover {
+                    transform: rotate(90deg);
                 }
 
                 .time-selector {
                     justify-content: center;
-                    gap: 6px;
+                    gap: 4px;
                 }
 
                 .time-btn {
-                    padding: 6px 10px;
-                    font-size: 12px;
+                    padding: 5px 8px;
+                    font-size: 11px;
                 }
 
                 .btn-icon {
-                    font-size: 14px;
+                    font-size: 12px;
                 }
 
                 .btn-text {
@@ -568,25 +680,25 @@
                 }
 
                 .time-range-badge {
-                    font-size: 11px;
-                    padding: 6px 10px;
+                    font-size: 10px;
+                    padding: 5px 8px;
                 }
 
-                /* 手机端保持4列，但等比例缩小 */
+                /* 手机端自适应列数 */
                 .stats-grid {
-                    grid-template-columns: repeat(4, 1fr);
+                    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
                     gap: 8px;
                 }
 
                 .stat-card {
-                    padding: 12px 6px;
-                    border-radius: 8px;
+                    padding: 10px 5px;
+                    border-radius: 6px;
                     min-width: 0;
                 }
 
                 .stat-label {
-                    font-size: 9px;
-                    margin-bottom: 6px;
+                    font-size: 8px;
+                    margin-bottom: 4px;
                     letter-spacing: 0;
                     white-space: nowrap;
                     overflow: hidden;
@@ -594,41 +706,42 @@
                 }
 
                 .stat-value {
-                    font-size: 15px;
-                    margin-bottom: 4px;
+                    font-size: 13px;
+                    margin-bottom: 3px;
                 }
 
                 .stat-compare {
-                    font-size: 9px;
+                    font-size: 8px;
                     white-space: nowrap;
                 }
 
                 .panel-body {
                     grid-template-columns: 1fr;
-                    padding: 16px;
+                    padding: 12px;
                 }
             }
 
             /* 小屏手机进一步缩小 */
             @media (max-width: 400px) {
                 .stats-grid {
+                    grid-template-columns: repeat(4, 1fr);
                     gap: 6px;
                 }
 
                 .stat-card {
-                    padding: 10px 6px;
+                    padding: 8px 4px;
                 }
 
                 .stat-label {
-                    font-size: 8px;
+                    font-size: 7px;
                 }
 
                 .stat-value {
-                    font-size: 14px;
+                    font-size: 12px;
                 }
 
                 .stat-compare {
-                    font-size: 8px;
+                    font-size: 7px;
                 }
             }
         `;
@@ -643,19 +756,36 @@
     };
 
     const STATS_CONFIG = [
-        {key: 'pageviews', label: '页面浏览量'},
-        {key: 'visitors', label: '独立访客数'},
-        {key: 'visits', label: '访问次数'},
-        {key: 'totaltime', label: '总访问时长'}
+        {key: 'pageviews', label: '页面浏览量', icon: '👁️'},
+        {key: 'visitors', label: '独立访客数', icon: '👤'},
+        {key: 'visits', label: '访问次数', icon: '🔄'},
+        {key: 'totaltime', label: '总访问时长', icon: '⏱️'}
     ];
 
     let customTimeConfig = null;
+    let currentRange = 'today';
+    let currentCustomConfig = null;
+    let refreshTimer = null;
+    const REFRESH_INTERVAL = 30000;
 
     /**
      * 初始化组件逻辑
      */
     function initWidgetLogic(shadow) {
         initCustomTimePicker(shadow);
+
+        // 设置按钮点击事件
+        const settingsBtn = shadow.getElementById('settings-toggle');
+        const timeSelector = shadow.getElementById('time-selector');
+        const timeDisplay = shadow.getElementById('time-display');
+
+        if (settingsBtn && timeSelector && timeDisplay) {
+            settingsBtn.addEventListener('click', () => {
+                const isHidden = timeSelector.style.display === 'none';
+                timeSelector.style.display = isHidden ? 'flex' : 'none';
+                timeDisplay.style.display = isHidden ? 'none' : 'flex';
+            });
+        }
 
         shadow.querySelectorAll('.time-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -664,18 +794,50 @@
 
                 if (range === 'custom') {
                     if (customTimeConfig) {
+                        currentRange = 'custom';
+                        currentCustomConfig = customTimeConfig;
                         loadStats('custom', customTimeConfig, shadow);
                     } else {
                         toggleCustomTimePanel(true, shadow);
                     }
                 } else {
                     toggleCustomTimePanel(false, shadow);
+                    currentRange = range;
+                    currentCustomConfig = null;
                     loadStats(range, null, shadow);
                 }
             });
         });
 
         loadStats('today', null, shadow);
+        startAutoRefresh(shadow);
+    }
+
+    /**
+     * 启动自动刷新
+     */
+    function startAutoRefresh(shadow) {
+        if (refreshTimer) {
+            clearInterval(refreshTimer);
+        }
+
+        refreshTimer = setInterval(() => {
+            if (currentRange === 'custom' && currentCustomConfig) {
+                loadStats('custom', currentCustomConfig, shadow);
+            } else {
+                loadStats(currentRange, null, shadow);
+            }
+        }, REFRESH_INTERVAL);
+    }
+
+    /**
+     * 停止自动刷新
+     */
+    function stopAutoRefresh() {
+        if (refreshTimer) {
+            clearInterval(refreshTimer);
+            refreshTimer = null;
+        }
     }
 
     /**
@@ -864,17 +1026,44 @@
 
         container.innerHTML = `
             <div class="stats-grid">
-                ${STATS_CONFIG.map(item => `
-                    <div class="stat-card">
-                        <div class="stat-label">${item.label}</div>
-                        <div class="stat-value count-animate" data-target="${data[item.key] ?? 0}">0</div>
-                        <div class="stat-compare">对比值：${comparison[item.key] ?? '-'}</div>
-                    </div>
-                `).join('')}
+                ${STATS_CONFIG.map(item => {
+                    const currentValue = data[item.key] ?? 0;
+                    const compareValue = comparison[item.key] ?? 0;
+                    
+                    let compareHtml = '';
+                    if (compareValue > 0) {
+                        const change = currentValue - compareValue;
+                        const percent = compareValue > 0 ? ((change / compareValue) * 100).toFixed(1) : 0;
+                        const isIncrease = change >= 0;
+                        const icon = isIncrease ? '📈' : '📉';
+                        const colorClass = isIncrease ? 'compare-up' : 'compare-down';
+                        
+                        compareHtml = `<span class="stat-compare ${colorClass}">
+                            <span class="compare-icon">${icon}</span>
+                            <span class="compare-text">${Math.abs(percent)}%</span>
+                        </span>`;
+                    } else {
+                        compareHtml = '<span class="stat-compare">无对比数据</span>';
+                    }
+                    
+                    return `
+                        <div class="stat-card breathing">
+                            <div class="stat-label">${item.icon} ${item.label}</div>
+                            <div class="stat-value count-animate" data-target="${currentValue}">0</div>
+                            ${compareHtml}
+                        </div>
+                    `;
+                }).join('')}
             </div>
         `;
 
         requestAnimationFrame(() => animateNumbers(shadow));
+        
+        // 3秒后移除呼吸效果
+        setTimeout(() => {
+            const cards = shadow.querySelectorAll('.stat-card');
+            cards.forEach(card => card.classList.remove('breathing'));
+        }, 3000);
     }
 
     /**
@@ -963,6 +1152,9 @@
         updateTimeRange(startStr, endStr, range === 'custom', shadow);
         updateActiveButton(range, shadow);
 
+        const refreshIcon = shadow.getElementById('refresh-icon');
+        if (refreshIcon) refreshIcon.style.display = 'inline';
+
         const apiConfig = {
             url: 'https://tj.ifphp.com/api/websites/0a65a13f-5278-4346-8633-446f5ad7f870/stats',
             params: {startAt, endAt, unit, timezone: 'Asia/Shanghai'},
@@ -976,9 +1168,11 @@
         try {
             const data = await fetchStatsData(apiConfig);
             renderStatsData(data, shadow);
+            if (refreshIcon) refreshIcon.style.display = 'none';
         } catch (err) {
             console.error('统计数据加载错误：', err);
             showError(err.message || '数据加载失败，请检查网络或接口地址', shadow);
+            if (refreshIcon) refreshIcon.style.display = 'none';
         }
     }
 
