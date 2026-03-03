@@ -99,7 +99,7 @@
                     </button>
                 </div>
                 <div class="time-display" id="time-display">
-                    <div class="time-range-badge">
+                    <div class="time-range-badge" id="time-range-badge" style="cursor:pointer;" title="点击修改时间">
                         <span class="time-icon">🕐</span>
                         <span class="time-text" id="stats-time-range">加载中...</span>
                         <span class="refresh-icon" id="refresh-icon" style="display:none;">↻</span>
@@ -297,6 +297,21 @@
                 color: #ffffff;
                 box-shadow: 0 4px 15px rgba(240, 147, 251, 0.3);
                 font-weight: 500;
+                transition: all 0.2s ease;
+                user-select: none;
+            }
+
+            .time-range-badge:hover {
+                transform: scale(1.05);
+                box-shadow: 0 6px 20px rgba(240, 147, 251, 0.4);
+            }
+
+            .time-range-badge[style*="cursor:pointer"] {
+                cursor: pointer;
+            }
+
+            .time-range-badge > * {
+                pointer-events: none;
             }
 
             .time-icon {
@@ -798,10 +813,10 @@
     function initWidgetLogic(shadow) {
         initCustomTimePicker(shadow);
 
-        // 设置按钮点击事件
         const settingsBtn = shadow.getElementById('settings-toggle');
         const timeSelector = shadow.getElementById('time-selector');
         const timeDisplay = shadow.getElementById('time-display');
+        const timeRangeBadge = shadow.getElementById('time-range-badge');
 
         if (settingsBtn && timeSelector && timeDisplay) {
             settingsBtn.addEventListener('click', () => {
@@ -811,19 +826,22 @@
             });
         }
 
+        if (timeRangeBadge) {
+            timeRangeBadge.addEventListener('click', (e) => {
+                // console.log('时间胶囊被点击，当前模式：', currentRange, '自定义配置：', customTimeConfig);
+                toggleCustomTimePanel(true, shadow);
+            });
+        } else {
+            console.error('未找到时间胶囊元素');
+        }
+
         shadow.querySelectorAll('.time-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const range = btn.dataset.range;
                 if (!range) return;
 
                 if (range === 'custom') {
-                    if (customTimeConfig) {
-                        currentRange = 'custom';
-                        currentCustomConfig = customTimeConfig;
-                        loadStats('custom', customTimeConfig, shadow);
-                    } else {
-                        toggleCustomTimePanel(true, shadow);
-                    }
+                    toggleCustomTimePanel(true, shadow);
                 } else {
                     toggleCustomTimePanel(false, shadow);
                     currentRange = range;
@@ -936,6 +954,14 @@
     function toggleCustomTimePanel(show, shadow) {
         const panel = shadow.getElementById('custom-time-panel');
         const customBtn = shadow.getElementById('custom-time-btn');
+        const startInput = shadow.getElementById('custom-start');
+        const endInput = shadow.getElementById('custom-end');
+
+        if (show && customTimeConfig) {
+            if (startInput) startInput.value = toDatetimeLocal(new Date(customTimeConfig.startAt));
+            if (endInput) endInput.value = toDatetimeLocal(new Date(customTimeConfig.endAt));
+        }
+
         if (panel) panel.style.display = show ? 'block' : 'none';
         if (customBtn) customBtn.style.display = (show && customTimeConfig) ? 'inline-block' : 'none';
     }
