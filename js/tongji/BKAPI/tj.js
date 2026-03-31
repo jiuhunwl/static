@@ -486,7 +486,7 @@
 
             .stats-grid {
                 display: grid;
-                grid-template-columns: repeat(4, 1fr);
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
                 gap: 12px;
             }
 
@@ -640,7 +640,7 @@
                 }
 
                 .stats-grid {
-                    grid-template-columns: repeat(4, 1fr);
+                    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
                     gap: 10px;
                 }
 
@@ -763,7 +763,7 @@
             /* 小屏手机进一步缩小 */
             @media (max-width: 400px) {
                 .stats-grid {
-                    grid-template-columns: repeat(4, 1fr);
+                    grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
                     gap: 6px;
                 }
 
@@ -798,7 +798,8 @@
         {key: 'pageviews', label: '页面浏览量', icon: '👁️'},
         {key: 'visitors', label: '独立访客数', icon: '👤'},
         {key: 'visits', label: '访问次数', icon: '🔄'},
-        {key: 'totaltime', label: '总访问时长', icon: '⏱️'}
+        {key: 'totaltime', label: '总访问时长', icon: '⏱️'},
+        {key: 'active', label: '在线人数', icon: '🟢'}
     ];
 
     let customTimeConfig = null;
@@ -1081,7 +1082,9 @@
                     const compareValue = comparison[item.key] ?? 0;
                     
                     let compareHtml = '';
-                    if (compareValue > 0) {
+                    if (item.key === 'active') {
+                        compareHtml = '<span class="stat-compare">实时数据</span>';
+                    } else if (compareValue > 0) {
                         const change = currentValue - compareValue;
                         const percent = compareValue > 0 ? ((change / compareValue) * 100).toFixed(1) : 0;
                         const isIncrease = change >= 0;
@@ -1217,6 +1220,12 @@
 
         try {
             const data = await fetchStatsData(apiConfig);
+            
+            const activeData = await fetchActiveUsers();
+            if (activeData && activeData.visitors !== undefined) {
+                data.active = activeData.visitors;
+            }
+            
             renderStatsData(data, shadow);
             if (refreshIcon) refreshIcon.style.display = 'none';
         } catch (err) {
@@ -1224,6 +1233,43 @@
             showError(err.message || '数据加载失败，请检查网络或接口地址', shadow);
             if (refreshIcon) refreshIcon.style.display = 'none';
         }
+    }
+
+    /**
+     * 获取在线人数
+     */
+    async function fetchActiveUsers() {
+        const url = 'https://tj.ifphp.com/api/websites/0a65a13f-5278-4346-8633-446f5ad7f870/active';
+        
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                'Accept': 'application/json',
+                'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6',
+                'Cache-Control': 'no-cache',
+                'Connection': 'keep-alive',
+                'Content-Type': 'application/json',
+                'Pragma': 'no-cache',
+                'Referer': 'https://tj.ifphp.com/share/jDSLBoYxBmrecMZz',
+                'Sec-Fetch-Dest': 'empty',
+                'Sec-Fetch-Mode': 'cors',
+                'Sec-Fetch-Site': 'same-origin',
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36 Edg/146.0.0.0',
+                'authorization': 'Bearer 22wh8cjmxcfJK0iiO35dQLU7BF64WSNl4/M3m3i3OrjmtRpvfaVRVVZBrXZ3UNiwWgBsQXAbi42sCCmzZUP2pl9Hl3jUjCkNpAYAR7PALHkk4rTM0CNO5coGkmAEzuyvv/eMyuOAy8cyElG5QWA7baQaP3FlarVv2AW0ST5/G9NlSg4hye5reg3pN65Xm+p0/CWdDrZwcdz6mBKy1tFe80JzxbkZEjPvi1qZwV78WTajO+8DuyIgOlhzbj8hzLm75MriTFnKLPhuTH0uZZJgdjLyT+vvkFVnKI0oGkuzkWmHNUXi5jyZ66MHI6nJcOV54ZJO822U7SIplUZhh9I3N1A9CsRpU8GIhyxWIMMpxfn2eByVA+HXFiIzIC31',
+                'sec-ch-ua': '"Chromium";v="146", "Not-A.Brand";v="24", "Microsoft Edge";v="146"',
+                'sec-ch-ua-mobile': '?0',
+                'sec-ch-ua-platform': '"Windows"',
+                'x-umami-share-token': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ3ZWJzaXRlSWQiOiIwYTY1YTEzZi01Mjc4LTQzNDYtODYzMy00NDZmNWFkN2Y4NzAiLCJpYXQiOjE3NzQ5NDc1MzR9.rVRhZuh_C4rA_cI2Cjk6cRomrPHlJ3D-Hg_dEjsqjKo'
+            }
+        });
+
+        if (!response.ok) {
+            console.error('获取在线人数失败：', response.status);
+            return {visitors: 0};
+        }
+
+        const data = await response.json();
+        return data;
     }
 
     /**
