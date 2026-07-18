@@ -84,6 +84,102 @@ body.page-user-console :focus-visible {
     outline-offset: 3px;
 }
 
+/* Shared header menu controls: keep the menu trigger visible in dark mode. */
+body.theme-dark.page-public-home #page-header .btn-alt-secondary,
+body.theme-dark.page-public-links #page-header .btn-alt-secondary,
+body.theme-dark.page-public-changelog #page-header .btn-alt-secondary,
+body.theme-dark.page-public-sponsor #page-header .btn-alt-secondary,
+body.theme-dark.page-public-doc #page-header .btn-alt-secondary {
+    color: #dcebee !important;
+    background: #1b2a32 !important;
+    border: 1px solid #3b505a !important;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, .2) !important;
+}
+
+body.theme-dark.page-public-home #page-header .btn-alt-secondary:hover,
+body.theme-dark.page-public-home #page-header .btn-alt-secondary:focus,
+body.theme-dark.page-public-home #page-header .btn-alt-secondary.show,
+body.theme-dark.page-public-home #page-header .btn-alt-secondary[aria-expanded="true"],
+body.theme-dark.page-public-links #page-header .btn-alt-secondary:hover,
+body.theme-dark.page-public-links #page-header .btn-alt-secondary:focus,
+body.theme-dark.page-public-links #page-header .btn-alt-secondary.show,
+body.theme-dark.page-public-links #page-header .btn-alt-secondary[aria-expanded="true"],
+body.theme-dark.page-public-changelog #page-header .btn-alt-secondary:hover,
+body.theme-dark.page-public-changelog #page-header .btn-alt-secondary:focus,
+body.theme-dark.page-public-changelog #page-header .btn-alt-secondary.show,
+body.theme-dark.page-public-changelog #page-header .btn-alt-secondary[aria-expanded="true"],
+body.theme-dark.page-public-sponsor #page-header .btn-alt-secondary:hover,
+body.theme-dark.page-public-sponsor #page-header .btn-alt-secondary:focus,
+body.theme-dark.page-public-sponsor #page-header .btn-alt-secondary.show,
+body.theme-dark.page-public-sponsor #page-header .btn-alt-secondary[aria-expanded="true"],
+body.theme-dark.page-public-doc #page-header .btn-alt-secondary:hover,
+body.theme-dark.page-public-doc #page-header .btn-alt-secondary:focus,
+body.theme-dark.page-public-doc #page-header .btn-alt-secondary.show,
+body.theme-dark.page-public-doc #page-header .btn-alt-secondary[aria-expanded="true"] {
+    color: #ffffff !important;
+    background: #24504f !important;
+    border-color: #59b9af !important;
+    box-shadow: 0 0 0 3px rgba(89, 185, 175, .16) !important;
+}
+
+body.theme-dark.page-public-home #page-header .btn-alt-secondary i,
+body.theme-dark.page-public-links #page-header .btn-alt-secondary i,
+body.theme-dark.page-public-changelog #page-header .btn-alt-secondary i,
+body.theme-dark.page-public-sponsor #page-header .btn-alt-secondary i,
+body.theme-dark.page-public-doc #page-header .btn-alt-secondary i {
+    color: inherit !important;
+    opacity: 1 !important;
+}
+
+body.theme-dark.page-public-home #page-header .dropdown-menu,
+body.theme-dark.page-public-links #page-header .dropdown-menu,
+body.theme-dark.page-public-changelog #page-header .dropdown-menu,
+body.theme-dark.page-public-sponsor #page-header .dropdown-menu,
+body.theme-dark.page-public-doc #page-header .dropdown-menu {
+    background: #17242b !important;
+    border: 1px solid #354952 !important;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, .34) !important;
+}
+
+body.theme-dark.page-public-home #page-header .dropdown-menu .bg-body-light,
+body.theme-dark.page-public-links #page-header .dropdown-menu .bg-body-light,
+body.theme-dark.page-public-changelog #page-header .dropdown-menu .bg-body-light,
+body.theme-dark.page-public-sponsor #page-header .dropdown-menu .bg-body-light,
+body.theme-dark.page-public-doc #page-header .dropdown-menu .bg-body-light {
+    background: #1d2d35 !important;
+    border-color: #354952 !important;
+}
+
+body.theme-dark.page-public-home #page-header .dropdown-item,
+body.theme-dark.page-public-links #page-header .dropdown-item,
+body.theme-dark.page-public-changelog #page-header .dropdown-item,
+body.theme-dark.page-public-sponsor #page-header .dropdown-item,
+body.theme-dark.page-public-doc #page-header .dropdown-item {
+    color: #dbe8ec !important;
+}
+
+body.theme-dark.page-public-home #page-header .dropdown-item:hover,
+body.theme-dark.page-public-home #page-header .dropdown-item:focus,
+body.theme-dark.page-public-links #page-header .dropdown-item:hover,
+body.theme-dark.page-public-links #page-header .dropdown-item:focus,
+body.theme-dark.page-public-changelog #page-header .dropdown-item:hover,
+body.theme-dark.page-public-changelog #page-header .dropdown-item:focus,
+body.theme-dark.page-public-sponsor #page-header .dropdown-item:hover,
+body.theme-dark.page-public-sponsor #page-header .dropdown-item:focus,
+body.theme-dark.page-public-doc #page-header .dropdown-item:hover,
+body.theme-dark.page-public-doc #page-header .dropdown-item:focus {
+    color: #ffffff !important;
+    background: #263a43 !important;
+}
+
+body.theme-dark.page-public-home #page-header .dropdown-divider,
+body.theme-dark.page-public-links #page-header .dropdown-divider,
+body.theme-dark.page-public-changelog #page-header .dropdown-divider,
+body.theme-dark.page-public-sponsor #page-header .dropdown-divider,
+body.theme-dark.page-public-doc #page-header .dropdown-divider {
+    border-color: #354952 !important;
+}
+
 body.page-public-links .content,
 body.page-public-changelog .content,
 body.page-public-sponsor .content,
