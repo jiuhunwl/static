@@ -180,6 +180,171 @@ body.theme-dark.page-public-doc #page-header .dropdown-divider {
     border-color: #354952 !important;
 }
 
+/* Shared public footer used by home, sponsor, changelog, links and API docs. */
+.public-site-footer {
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid #dce7ec;
+    color: #6c818d;
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: blur(12px);
+}
+
+.public-site-footer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(15, 159, 154, .42), transparent);
+    pointer-events: none;
+}
+
+.public-footer__inner {
+    width: min(100%, 1320px) !important;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.public-footer__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    min-height: 34px;
+}
+
+.public-footer__copyright,
+.public-footer__compliance {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: .4rem;
+    font-size: .78rem;
+    line-height: 1.6;
+}
+
+.public-footer__brand,
+.public-footer__beian {
+    color: #536d7a;
+    text-decoration: none;
+    transition: color .18s ease, background .18s ease, border-color .18s ease;
+}
+
+.public-footer__brand {
+    overflow: hidden;
+    color: #294b5d;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.public-footer__beian {
+    display: inline-flex;
+    align-items: center;
+    gap: .42rem;
+    max-width: 100%;
+    padding: .38rem .62rem;
+    border: 1px solid #dbe6eb;
+    border-radius: 9px;
+    background: #f7fafb;
+}
+
+.public-footer__beian span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.public-footer__beian i {
+    flex: 0 0 auto;
+    color: #0f8f88;
+}
+
+.public-footer__brand:hover,
+.public-footer__brand:focus-visible,
+.public-footer__beian:hover,
+.public-footer__beian:focus-visible {
+    color: #087f7b !important;
+}
+
+.public-footer__beian:hover,
+.public-footer__beian:focus-visible {
+    border-color: #9fd4cf;
+    background: #eef9f7;
+}
+
+body.theme-dark .public-site-footer {
+    color: #9fb4bd !important;
+    background: #111d23 !important;
+    border-top-color: #30454e !important;
+    box-shadow: 0 -12px 32px rgba(0, 0, 0, .12);
+}
+
+body.theme-dark .public-site-footer::before {
+    background: linear-gradient(90deg, transparent, rgba(101, 209, 195, .5), transparent);
+}
+
+body.theme-dark .public-footer__copyright,
+body.theme-dark .public-footer__compliance {
+    color: #9fb4bd !important;
+}
+
+body.theme-dark .public-footer__brand {
+    color: #e2edf0 !important;
+}
+
+body.theme-dark .public-footer__beian {
+    color: #b6c9d0 !important;
+    background: #192a32 !important;
+    border-color: #3a505a !important;
+}
+
+body.theme-dark .public-footer__beian i {
+    color: #72d8cc !important;
+}
+
+body.theme-dark .public-footer__brand:hover,
+body.theme-dark .public-footer__brand:focus-visible,
+body.theme-dark .public-footer__beian:hover,
+body.theme-dark .public-footer__beian:focus-visible {
+    color: #a8f3e9 !important;
+}
+
+body.theme-dark .public-footer__beian:hover,
+body.theme-dark .public-footer__beian:focus-visible {
+    background: #20383d !important;
+    border-color: #57958e !important;
+}
+
+@media (max-width: 767.98px) {
+    .public-footer__inner {
+        padding-top: .85rem;
+        padding-right: .85rem;
+        padding-bottom: max(.85rem, env(safe-area-inset-bottom));
+        padding-left: .85rem;
+    }
+
+    .public-footer__row {
+        flex-direction: column;
+        justify-content: center;
+        gap: .65rem;
+        text-align: center;
+    }
+
+    .public-footer__copyright,
+    .public-footer__compliance {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .public-footer__beian {
+        justify-content: center;
+        max-width: min(100%, 360px);
+    }
+}
+
 body.page-public-links .content,
 body.page-public-changelog .content,
 body.page-public-sponsor .content,
