@@ -188,6 +188,25 @@ body.page-user-console .content {
     width: min(100%, 1320px);
 }
 
+.sidebar-site-icon {
+    width: 28px;
+    height: 28px;
+    margin-right: .5rem;
+    flex: 0 0 28px;
+    border: 1px solid rgba(15, 159, 154, .22);
+    border-radius: 8px;
+    background: #fff;
+    object-fit: cover;
+    box-shadow: 0 5px 14px rgba(25, 61, 78, .12);
+    vertical-align: middle;
+}
+
+body.theme-dark .sidebar-site-icon {
+    border-color: #46616b;
+    background: #1b2a32;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, .3);
+}
+
 body.page-public-links .block,
 body.page-public-changelog .timeline-content,
 body.page-public-changelog .feedback-card,
