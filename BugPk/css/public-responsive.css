@@ -1133,7 +1133,240 @@ body.page-auth {
     }
 }
 
+/* Shared public-page interaction polish: restrained motion and clearer feedback. */
+body.page-public-home ::selection,
+body.page-public-sponsor ::selection,
+body.page-public-changelog ::selection,
+body.page-public-links ::selection,
+body.page-public-doc ::selection {
+    color: #12323a;
+    background: rgba(112, 221, 207, .52);
+}
+
+body.theme-dark.page-public-home ::selection,
+body.theme-dark.page-public-sponsor ::selection,
+body.theme-dark.page-public-changelog ::selection,
+body.theme-dark.page-public-links ::selection,
+body.theme-dark.page-public-doc ::selection {
+    color: #effffe;
+    background: rgba(42, 139, 132, .72);
+}
+
+body.page-public-home #main-container,
+body.page-public-sponsor #main-container,
+body.page-public-changelog #main-container,
+body.page-public-links #main-container,
+body.page-public-doc #main-container {
+    animation: publicPageEnter .42s cubic-bezier(.2, .72, .3, 1) both;
+}
+
+@keyframes publicPageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+body.page-public-home #page-header,
+body.page-public-sponsor #page-header,
+body.page-public-changelog #page-header,
+body.page-public-links #page-header,
+body.page-public-doc #page-header {
+    transition: background-color .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+
+body.page-public-home .nav-main-link,
+body.page-public-sponsor .nav-main-link,
+body.page-public-changelog .nav-main-link,
+body.page-public-links .nav-main-link,
+body.page-public-doc .nav-main-link {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    transition: color .18s ease, background-color .18s ease, transform .18s ease;
+}
+
+body.page-public-home .nav-main-link::after,
+body.page-public-sponsor .nav-main-link::after,
+body.page-public-changelog .nav-main-link::after,
+body.page-public-links .nav-main-link::after,
+body.page-public-doc .nav-main-link::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 3px;
+    height: 0;
+    border-radius: 0 99px 99px 0;
+    background: #0f9f9a;
+    transform: translateY(-50%);
+    transition: height .18s ease;
+}
+
+body.page-public-home .nav-main-link:hover::after,
+body.page-public-home .nav-main-link.active::after,
+body.page-public-sponsor .nav-main-link:hover::after,
+body.page-public-sponsor .nav-main-link.active::after,
+body.page-public-changelog .nav-main-link:hover::after,
+body.page-public-changelog .nav-main-link.active::after,
+body.page-public-links .nav-main-link:hover::after,
+body.page-public-links .nav-main-link.active::after,
+body.page-public-doc .nav-main-link:hover::after,
+body.page-public-doc .nav-main-link.active::after {
+    height: 56%;
+}
+
+body.theme-dark.page-public-home .nav-main-link::after,
+body.theme-dark.page-public-sponsor .nav-main-link::after,
+body.theme-dark.page-public-changelog .nav-main-link::after,
+body.theme-dark.page-public-links .nav-main-link::after,
+body.theme-dark.page-public-doc .nav-main-link::after {
+    background: #6bd8cc;
+}
+
+body.page-public-home .dropdown-menu.show,
+body.page-public-sponsor .dropdown-menu.show,
+body.page-public-changelog .dropdown-menu.show,
+body.page-public-links .dropdown-menu.show,
+body.page-public-doc .dropdown-menu.show {
+    animation: publicMenuIn .16s ease-out both;
+}
+
+@keyframes publicMenuIn {
+    from {
+        opacity: 0;
+        filter: blur(1px);
+    }
+    to {
+        opacity: 1;
+        filter: none;
+    }
+}
+
+body.page-public-home .modal.show .modal-content,
+body.page-public-sponsor .modal.show .modal-content,
+body.page-public-changelog .modal.show .modal-content,
+body.page-public-links .modal.show .modal-content,
+body.page-public-doc .modal.show .modal-content {
+    animation: publicDialogIn .2s cubic-bezier(.2, .72, .3, 1) both;
+}
+
+@keyframes publicDialogIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(.985);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+body.page-public-home .btn,
+body.page-public-sponsor .btn,
+body.page-public-changelog .btn,
+body.page-public-links .btn,
+body.page-public-doc .btn {
+    transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+body.page-public-home :is(a, button, input, select, textarea):focus-visible,
+body.page-public-sponsor :is(a, button, input, select, textarea):focus-visible,
+body.page-public-changelog :is(a, button, input, select, textarea):focus-visible,
+body.page-public-links :is(a, button, input, select, textarea):focus-visible,
+body.page-public-doc :is(a, button, input, select, textarea):focus-visible {
+    outline: 3px solid rgba(15, 159, 154, .28);
+    outline-offset: 3px;
+}
+
+body.page-public-home,
+body.page-public-sponsor,
+body.page-public-changelog,
+body.page-public-links,
+body.page-public-doc {
+    scrollbar-color: #afc3cc transparent;
+}
+
+body.theme-dark.page-public-home,
+body.theme-dark.page-public-sponsor,
+body.theme-dark.page-public-changelog,
+body.theme-dark.page-public-links,
+body.theme-dark.page-public-doc {
+    scrollbar-color: #48606b transparent;
+}
+
+/* Shared rainbow reading progress for every public-facing page. */
+#scroll-progress.public-scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1200;
+    width: 0;
+    height: 3px;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        #ff5f6d 0%,
+        #ffc371 18%,
+        #f9f871 34%,
+        #36d1dc 52%,
+        #5b86e5 70%,
+        #a86bd8 86%,
+        #ff5f6d 100%
+    );
+    background-size: 220% 100%;
+    box-shadow: 0 0 12px rgba(91, 134, 229, .6);
+    transform-origin: left center;
+    animation: publicProgressRainbow 6s linear infinite;
+    will-change: width;
+}
+
+body.theme-dark #scroll-progress.public-scroll-progress {
+    box-shadow: 0 0 14px rgba(130, 230, 222, .72);
+}
+
+@keyframes publicProgressRainbow {
+    to {
+        background-position: 220% 0;
+    }
+}
+
+@media (max-width: 767.98px) {
+    #scroll-progress.public-scroll-progress {
+        height: 2px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    #scroll-progress.public-scroll-progress {
+        animation: none !important;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    body.page-public-home .btn:hover,
+    body.page-public-sponsor .btn:hover,
+    body.page-public-changelog .btn:hover,
+    body.page-public-links .btn:hover,
+    body.page-public-doc .btn:hover {
+        transform: translateY(-1px);
+    }
+
+    body.page-public-home .nav-main-link:hover,
+    body.page-public-sponsor .nav-main-link:hover,
+    body.page-public-changelog .nav-main-link:hover,
+    body.page-public-links .nav-main-link:hover,
+    body.page-public-doc .nav-main-link:hover {
+        transform: translateX(2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.page-public-home *,
     .page-public-links *,
     .page-public-changelog *,
     .page-public-sponsor *,
