@@ -165,10 +165,12 @@
         });
 
         var title = pageTitles[route] || ['用户控制台', '管理账户与服务'];
-        var titleNode = document.querySelector('.user-console-context__title');
-        var subtitleNode = document.querySelector('.user-console-context__subtitle');
-        if (titleNode) titleNode.textContent = title[0];
-        if (subtitleNode) subtitleNode.textContent = title[1];
+        document.querySelectorAll('.user-console-context__title').forEach(function (titleNode) {
+            titleNode.textContent = title[0];
+        });
+        document.querySelectorAll('.user-console-context__subtitle').forEach(function (subtitleNode) {
+            subtitleNode.textContent = title[1];
+        });
     }
 
     function enhanceContent(root) {
