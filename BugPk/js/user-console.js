@@ -103,13 +103,13 @@
     window.UserConsole = consoleApi;
 
     var pageTitles = {
-        index: ['控制台概览', '账户状态与服务使用情况'],
-        control_profile: ['个人与安全', '管理授权 IP、邮箱、密码和 API Key'],
+        index: ['概览', '账户运行状态与接口使用情况'],
+        control_profile: ['账户安全', '管理授权 IP、邮箱、密码与 API Key'],
         control_links: ['友情链接', '管理站点展示与申请记录'],
         control_balancelog: ['资金明细', '查看余额变化和计费记录'],
         control_redeem: ['卡密兑换', '兑换额度并查看历史记录'],
         control_log: ['操作日志', '追踪账户安全与重要操作'],
-        control_advertisements: ['广告位管理', '购买、配置和维护广告展示'],
+        control_advertisements: ['广告位', '购买、配置和维护广告展示'],
         control_sponsor: ['赞赏支持', '查看赞赏方式和支持记录']
     };
 
