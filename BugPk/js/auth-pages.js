@@ -4,9 +4,18 @@
     var preferenceKey = 'bugpkAuthTheme';
     var codebaseDarkKey = 'codebaseDarkMode';
 
+    function codebaseDarkEnabled() {
+        try {
+            var value = window.localStorage.getItem(codebaseDarkKey);
+            return value !== null && value !== '' && value !== '0' && value !== 'false';
+        } catch (error) {
+            return false;
+        }
+    }
+
     function storedTheme() {
         try {
-            if (window.localStorage.getItem(codebaseDarkKey)) return 'dark';
+            if (codebaseDarkEnabled()) return 'dark';
             var preference = window.localStorage.getItem(preferenceKey);
             if (preference === 'dark' || preference === 'light') return preference;
         } catch (error) {}

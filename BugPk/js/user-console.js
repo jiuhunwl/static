@@ -193,10 +193,39 @@
         progress.style.width = (ratio * 100).toFixed(2) + '%';
     }
 
+    function isDarkModeActive() {
+        var page = document.getElementById('page-container');
+        try {
+            var stored = window.localStorage.getItem('codebaseDarkMode');
+            if (stored !== null) {
+                return stored !== '' && stored !== '0' && stored !== 'false';
+            }
+        } catch (error) {}
+        if (page && page.classList.contains('remember-theme')) return page.classList.contains('dark-mode');
+        return !!(page && page.classList.contains('dark-mode'))
+            || document.body.classList.contains('theme-dark')
+            || document.documentElement.classList.contains('theme-dark');
+    }
+
+    function syncThemeState() {
+        var dark = typeof window.BugPkSyncConsoleTheme === 'function'
+            ? window.BugPkSyncConsoleTheme()
+            : isDarkModeActive();
+        document.body.classList.toggle('theme-dark', dark);
+        document.body.classList.toggle('theme-light', !dark);
+        document.documentElement.classList.toggle('theme-dark', dark);
+        document.documentElement.classList.toggle('theme-light', !dark);
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        if (window.x && typeof window.x.updateBarChartTheme === 'function') {
+            window.x.updateBarChartTheme();
+        }
+        return dark;
+    }
+
     function updateThemeIcon() {
         var icon = document.querySelector('[data-action="dark_mode_toggle"] i');
         if (!icon) return;
-        var dark = document.body.classList.contains('theme-dark');
+        var dark = syncThemeState();
         icon.classList.toggle('fa-moon', !dark);
         icon.classList.toggle('fa-sun', dark);
     }
@@ -226,7 +255,13 @@
 
     if (window.MutationObserver) {
         new MutationObserver(updateThemeIcon).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        var pageContainer = document.getElementById('page-container');
+        if (pageContainer) {
+            new MutationObserver(updateThemeIcon).observe(pageContainer, { attributes: true, attributeFilter: ['class'] });
+        }
     }
+    window.addEventListener('storage', updateThemeIcon);
+    document.addEventListener('bugpk:theme-sync', updateThemeIcon);
 
     document.addEventListener('click', function (event) {
         var navLink = event.target.closest('#nav-main a[data-pjax]');
@@ -241,6 +276,7 @@
     function initConsole() {
         preventZoomGestures();
         enhanceContent(content);
+        syncThemeState();
         updateThemeIcon();
         updateProgress();
     }
